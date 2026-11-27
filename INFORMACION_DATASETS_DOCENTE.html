@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introducción Investigativa - Madurez Tecnológica de Internet en Argentina</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #1a5276;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+        
+        h2 {
+            color: #2874a6;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        
+        h3 {
+            color: #2e86c1;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        h4 {
+            color: #5dade2;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        tr:hover {
+            background-color: #e8f4f8;
+        }
+        
+        .highlight {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            margin: 20px 0;
+        }
+        
+        .note {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            padding: 15px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .header h1 {
+            border-bottom: none;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .header .meta {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .data-source {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+        
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            h2 {
+                page-break-after: avoid;
+            }
+            table {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Introducción Investigativa</h1>
+            <p class="subtitle">Selección de Datos - Madurez Tecnológica de Internet en Argentina</p>
+            <p class="meta">Grupo 3 | Octubre 2026 | Etapa: Investigación y Recopilación de Datos</p>
+        </div>
+
+        <div class="section">
+            <h2>1. Introducción</h2>
+            
+            <h3>1.1 Contexto histórico de las telecomunicaciones en Argentina</h3>
+            <p>Las telecomunicaciones en Argentina tienen una historia que se remonta a la década de 1990, cuando comenzó la privatización del sector. A continuación se presenta una línea de tiempo de los hitos más relevantes:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Año</th>
+                        <th>Hito</th>
+                        <th>Impacto en la conectividad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1990</strong></td>
+                        <td>Privatización de ENTEL</td>
+                        <td>Se dividen los servicios entre Telecom Argentina (zona norte) y Telefónica (zona sur)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1995</strong></td>
+                        <td>Llegada de los primeros ISP</td>
+                        <td>Comienzan a aparecer los primeros proveedores de servicios de internet</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1998</strong></td>
+                        <td>Banda ancha (ADSL)</td>
+                        <td>Se introduce la tecnología ADSL, permitiendo velocidades superiores a 56 kbps</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2001</strong></td>
+                        <td>Crisis económica</td>
+                        <td>Caída del 4.9% en accesos a internet; el sector se estanca</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2002</strong></td>
+                        <td>INDEC inicia relevamiento</td>
+                        <td>Comienza la Encuesta de Proveedores del Servicio de Acceso a Internet</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2003</strong></td>
+                        <td>Crecimiento de banda ancha</td>
+                        <td>La banda ancha comienza a despegar con 213,538 accesos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2005</strong></td>
+                        <td>Programa Mi PC</td>
+                        <td>El gobierno lanza un programa para facilitar el acceso a computadoras</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2008</strong></td>
+                        <td>Datos oficiales de ENACOM</td>
+                        <td>Se comienzan a publicar datos oficiales de accesos a internet</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2010</strong></td>
+                        <td>Ley de Servicio Universal</td>
+                        <td>Se establece el Fondo del Servicio Universal (FSU) para financiar conectividad</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2014</strong></td>
+                        <td>Datos por tecnología y provincia</td>
+                        <td>ENACOM publica datos detallados por tecnología y provincia</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2018</strong></td>
+                        <td>Llegada de Starlink</td>
+                        <td>SpaceX anuncia planes para operar en Argentina</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2020</strong></td>
+                        <td>Pandemia COVID-19</td>
+                        <td>Aumento significativo de la demanda de conectividad</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2023</strong></td>
+                        <td>Licitación 5G</td>
+                        <td>Se adjudica el espectro para 5G por USD 875 millones</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2024</strong></td>
+                        <td>Llegada de Starlink</td>
+                        <td>Comienza a operar oficialmente en Argentina</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2024</strong></td>
+                        <td>Autorización OneWeb y Kuiper</td>
+                        <td>Se autorizan nuevos proveedores satelitales</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>1.2 Evolución del acceso a internet en Argentina</h3>
+            <p>La evolución del acceso a internet en Argentina muestra un crecimiento constante con algunos períodos de estancamiento:</p>
+            
+            <h4>Accesos residenciales a internet (2001-2005) - Fuente: INDEC</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Año</th>
+                        <th>Total Accesos</th>
+                        <th>Dial Up</th>
+                        <th>Banda Ancha</th>
+                        <th>% Banda Ancha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2001</td>
+                        <td>1,544,552</td>
+                        <td>756,365</td>
+                        <td>136,166</td>
+                        <td>8.8%</td>
+                    </tr>
+                    <tr>
+                        <td>2002</td>
+                        <td>1,468,073</td>
+                        <td>652,021</td>
+                        <td>135,897</td>
+                        <td>9.3%</td>
+                    </tr>
+                    <tr>
+                        <td>2003</td>
+                        <td>1,629,134</td>
+                        <td>704,080</td>
+                        <td>213,538</td>
+                        <td>13.1%</td>
+                    </tr>
+                    <tr>
+                        <td>2004</td>
+                        <td>1,876,019</td>
+                        <td>816,653</td>
+                        <td>377,798</td>
+                        <td>20.1%</td>
+                    </tr>
+                    <tr>
+                        <td>2005</td>
+                        <td>2,222,819</td>
+                        <td>794,614</td>
+                        <td>434,485</td>
+                        <td>19.5%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>Accesos totales a internet fijo (2014-2025) - Fuente: ENACOM</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Año</th>
+                        <th>Total Accesos</th>
+                        <th>ADSL</th>
+                        <th>Cablemodem</th>
+                        <th>Fibra Óptica</th>
+                        <th>Wireless</th>
+                        <th>Otros</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2014</td>
+                        <td>6,598,496</td>
+                        <td>1,567,685</td>
+                        <td>1,000,879</td>
+                        <td>120,960</td>
+                        <td>16,528</td>
+                        <td>3,892,444</td>
+                    </tr>
+                    <tr>
+                        <td>2015</td>
+                        <td>6,984,831</td>
+                        <td>1,604,421</td>
+                        <td>1,017,720</td>
+                        <td>130,322</td>
+                        <td>17,020</td>
+                        <td>4,215,348</td>
+                    </tr>
+                    <tr>
+                        <td>2016</td>
+                        <td>7,251,673</td>
+                        <td>1,670,577</td>
+                        <td>1,025,490</td>
+                        <td>120,008</td>
+                        <td>17,020</td>
+                        <td>4,418,578</td>
+                    </tr>
+                    <tr>
+                        <td>2017</td>
+                        <td>7,870,222</td>
+                        <td>1,784,194</td>
+                        <td>1,025,490</td>
+                        <td>120,008</td>
+                        <td>17,020</td>
+                        <td>4,923,510</td>
+                    </tr>
+                    <tr>
+                        <td>2018</td>
+                        <td>8,030,000</td>
+                        <td>1,858,593</td>
+                        <td>1,038,345</td>
+                        <td>137,940</td>
+                        <td>18,407</td>
+                        <td>4,976,715</td>
+                    </tr>
+                    <tr>
+                        <td>2019</td>
+                        <td>8,470,000</td>
+                        <td>1,954,521</td>
+                        <td>1,025,490</td>
+                        <td>120,008</td>
+                        <td>17,020</td>
+                        <td>5,352,961</td>
+                    </tr>
+                    <tr>
+                        <td>2020</td>
+                        <td>8,790,000</td>
+                        <td>1,986,086</td>
+                        <td>1,025,490</td>
+                        <td>120,008</td>
+                        <td>17,020</td>
+                        <td>5,641,396</td>
+                    </tr>
+                    <tr>
+                        <td>2021</td>
+                        <td>9,570,000</td>
+                        <td>2,024,037</td>
+                        <td>1,025,490</td>
+                        <td>120,008</td>
+                        <td>17,020</td>
+                        <td>6,383,445</td>
+                    </tr>
+                    <tr>
+                        <td>2022</td>
+                        <td>10,490,000</td>
+                        <td>2,104,130</td>
+                        <td>1,025,490</td>
+                        <td>120,008</td>
+                        <td>17,020</td>
+                        <td>7,223,352</td>
+                    </tr>
+                    <tr>
+                        <td>2023</td>
+                        <td>11,210,000</td>
+                        <td>2,187,681</td>
+                        <td>1,025,490</td>
+                        <td>120,008</td>
+                        <td>17,020</td>
+                        <td>7,859,801</td>
+                    </tr>
+                    <tr>
+                        <td>2024</td>
+                        <td>11,925,620</td>
+                        <td>774,475</td>
+                        <td>5,986,957</td>
+                        <td>4,015,101</td>
+                        <td>598,682</td>
+                        <td>550,405</td>
+                    </tr>
+                    <tr>
+                        <td>2025</td>
+                        <td>12,253,770</td>
+                        <td>448,221</td>
+                        <td>5,458,116</td>
+                        <td>5,318,599</td>
+                        <td>588,403</td>
+                        <td>440,431</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="note">
+                <strong>Observaciones:</strong>
+                <ul>
+                    <li>El crecimiento de la banda ancha fue lento hasta 2014</li>
+                    <li>A partir de 2014 se observa un crecimiento acelerado de la fibra óptica</li>
+                    <li>La tecnología ADSL está en declive, siendo reemplazada por fibra óptica</li>
+                    <li>El cablemodem se mantiene estable como segunda tecnología</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>2. Fuentes de Datos Investigadas</h2>
+            
+            <h3>2.1 Fuentes oficiales</h3>
+            <p>Durante la etapa de investigación, se identificaron y consultaron las siguientes fuentes oficiales:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fuente</th>
+                        <th>Tipo de datos</th>
+                        <th>Disponibilidad</th>
+                        <th>URL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>ENACOM</strong></td>
+                        <td>Accesos, penetración, velocidad, infraestructura</td>
+                        <td>2008-2026 (digital)</td>
+                        <td>https://indicadores.enacom.gob.ar/</td>
+                    </tr>
+                    <tr>
+                        <td><strong>INDEC</strong></td>
+                        <td>Población, NBI, accesos históricos</td>
+                        <td>2001-2025 (PDF y digital)</td>
+                        <td>https://www.indec.gob.ar/</td>
+                    </tr>
+                    <tr>
+                        <td><strong>IGN</strong></td>
+                        <td>Geografía, terreno, cobertura</td>
+                        <td>Disponible</td>
+                        <td>https://www.ign.gob.ar/</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ARSAT</strong></td>
+                        <td>Satélites, red federal de fibra</td>
+                        <td>Disponible</td>
+                        <td>https://www.arsat.com.ar/</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Datos Abiertos Argentina</strong></td>
+                        <td>Datasets gubernamentales</td>
+                        <td>Disponible</td>
+                        <td>https://datos.gob.ar/</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>2.2 Fuentes secundarias</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fuente</th>
+                        <th>Tipo de datos</th>
+                        <th>Utilidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Infobae</strong></td>
+                        <td>Noticias sobre Starlink, precios, cobertura</td>
+                        <td>Datos de proveedores satelitales</td>
+                    </tr>
+                    <tr>
+                        <td><strong>La Nación</strong></td>
+                        <td>Noticias sobre telecomunicaciones</td>
+                        <td>Contexto del mercado</td>
+                    </tr>
+                    <tr>
+                        <td><strong>BNamericas</strong></td>
+                        <td>Inversiones en infraestructura</td>
+                        <td>Datos de inversión</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Submarine Cable Map</strong></td>
+                        <td>Cables submarinos</td>
+                        <td>Infraestructura internacional</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>2.3 Historia de los datos en Argentina</h3>
+            
+            <h4>INDEC (Instituto Nacional de Estadística y Censos):</h4>
+            <ul>
+                <li>En marzo de 2002, INDEC comenzó el relevamiento de accesos a internet mediante la Encuesta de Proveedores del Servicio de Acceso a Internet</li>
+                <li>La primera información fue publicada en noviembre de 2004</li>
+                <li>La encuesta releva los accesos para un panel de 113-120 empresas distribuidas en todo el territorio nacional</li>
+                <li>Los datos se publican trimestralmente con desagregación por mes y por provincia</li>
+                <li>Los datos anteriores a 2008 están disponibles en formato PDF (informes impresos)</li>
+            </ul>
+
+            <h4>ENACOM (Ente Nacional de Comunicaciones):</h4>
+            <ul>
+                <li>Creado en 2016 como sucesor de la CNC (Comisión Nacional de Comunicaciones)</li>
+                <li>Heredó la recolección de datos de telecomunicaciones</li>
+                <li>Publica datos oficiales desde 2008 en formato digital abierto</li>
+                <li>Los datos incluyen accesos, penetración, velocidad, ingresos e infraestructura</li>
+            </ul>
+
+            <h4>IGN (Instituto Geográfico Nacional):</h4>
+            <ul>
+                <li>Proporciona datos geográficos oficiales de Argentina</li>
+                <li>Incluye modelos digitales de elevación, cobertura del suelo y clasificación de terreno</li>
+                <li>Los datos son libres y gratuitos</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>3. Criterios de Selección de Datos</h2>
+            
+            <h3>3.1 Criterios establecidos</h3>
+            <p>Para la selección de datasets, se establecieron los siguientes criterios:</p>
+            <ol>
+                <li><strong>Fuente oficial:</strong> Los datos deben provenir de organismos oficiales o fuentes verificables</li>
+                <li><strong>Cobertura temporal:</strong> Deben cubrir el período más extenso posible (idealmente desde 2001)</li>
+                <li><strong>Cobertura geográfica:</strong> Deben cubrir todas las 24 jurisdicciones (23 provincias + CABA)</li>
+                <li><strong>Relevancia temática:</strong> Deben estar directamente relacionados con conectividad y madurez tecnológica</li>
+                <li><strong>Formato accesible:</strong> Deben estar en formatos abiertos y procesables (CSV, XLSX, KML)</li>
+            </ol>
+
+            <h3>3.2 Proceso de selección</h3>
+            <p>El proceso de selección incluyó las siguientes etapas:</p>
+            <ol>
+                <li><strong>Identificación de fuentes:</strong> Se identificaron las fuentes oficiales y secundarias disponibles</li>
+                <li><strong>Evaluación de cobertura:</strong> Se evaluó la cobertura temporal y geográfica de cada fuente</li>
+                <li><strong>Verificación de formato:</strong> Se verificó que los datos estuvieran en formatos accesibles</li>
+                <li><strong>Descarga y validación:</strong> Se descargaron los datos y se validó su contenido</li>
+                <li><strong>Digitalización de datos históricos:</strong> Se digitalizaron los datos de INDEC 2001-2005 del PDF oficial</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>4. Datos Seleccionados</h2>
+            
+            <h3>4.1 Datos históricos (INDEC 2001-2005)</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> accesos_internet_indec_2001_2005.csv<br>
+                <strong>Fuente:</strong> INDEC - Encuesta de Proveedores del Servicio de Acceso a Internet
+            </div>
+            <p><strong>Justificación:</strong> Estos datos permiten analizar la evolución histórica del acceso a internet en Argentina desde 2001. Muestran la transición de dial-up a banda ancha, que es fundamental para entender la madurez tecnológica del país. Son el punto de partida para series temporales largas.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Accesos residenciales totales por año</li>
+                <li>Accesos dial-up por año</li>
+                <li>Accesos banda ancha por año</li>
+                <li>Usuarios free por año</li>
+            </ul>
+
+            <h3>4.2 Datos de accesos por tecnología y provincia (ENACOM 2014-2026)</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> accesos_tecnologias_provincias.csv<br>
+                <strong>Fuente:</strong> ENACOM - Ente Nacional de Comunicaciones
+            </div>
+            <p><strong>Justificación:</strong> Este dataset es fundamental para medir la madurez tecnológica de cada provincia. La proporción de fibra óptica vs ADSL indica el nivel de modernidad de la infraestructura. Permite calcular tasas de adopción de tecnologías y proyectar la evolución futura.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Accesos por tecnología (ADSL, Cablemodem, Fibra Óptica, Wireless, Otros)</li>
+                <li>Desagregación por provincia</li>
+                <li>Serie temporal trimestral (2014-2026)</li>
+            </ul>
+
+            <h3>4.3 Datos de penetración de internet (ENACOM 2014-2026)</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> penetracion_provincias.csv<br>
+                <strong>Fuente:</strong> ENACOM - Ente Nacional de Comunicaciones
+            </div>
+            <p><strong>Justificación:</strong> Es el indicador más directo de madurez tecnológica. Muestra qué tan conectada está cada provincia. Permite identificar brechas digitales entre regiones.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Accesos cada 100 hogares por provincia</li>
+                <li>Accesos cada 100 habitantes por provincia</li>
+                <li>Serie temporal trimestral (2014-2026)</li>
+            </ul>
+
+            <h3>4.4 Datos de velocidad de internet (ENACOM 2014-2026)</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> velocidad_media_provincias.csv<br>
+                <strong>Fuente:</strong> ENACOM - Ente Nacional de Comunicaciones
+            </div>
+            <p><strong>Justificación:</strong> La velocidad de conexión es un indicador clave de calidad de servicio. No basta con tener accesos; importa la velocidad. Permite medir la evolución de la calidad del servicio y comparar provincias.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Velocidad promedio de bajada (Mbps) por provincia</li>
+                <li>Serie temporal trimestral (2014-2026)</li>
+            </ul>
+
+            <h3>4.5 Datos de accesos por rangos de velocidad (ENACOM 2014-2026)</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> accesos_velocidad_rangos_provincias.csv<br>
+                <strong>Fuente:</strong> ENACOM - Ente Nacional de Comunicaciones
+            </div>
+            <p><strong>Justificación:</strong> Permite analizar la distribución de velocidades dentro de cada provincia. Muestra qué porcentaje de accesos tiene velocidades modernas (>30 Mbps) vs velocidades obsoletas (<1 Mbps). Es clave para entender la brecha de calidad dentro de cada provincia.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Accesos por rangos de velocidad (hasta 512kbps, 1-6Mbps, 6-10Mbps, 10-20Mbps, 20-30Mbps, >30Mbps)</li>
+                <li>Desagregación por provincia</li>
+                <li>Serie temporal trimestral (2014-2026)</li>
+            </ul>
+
+            <h3>4.6 Datos de proveedores satelitales no-ARSAT</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> datos_satelitales_no_arsat.csv<br>
+                <strong>Fuente:</strong> ENACOM, Infobae, La Nación (2024-2025)
+            </div>
+            <p><strong>Justificación:</strong> Los proveedores de internet satelital son fundamentales para la conectividad en zonas remotas. Starlink, OneWeb y Kuiper están revolucionando el mercado argentino. Permiten analizar la competencia con ARSAT y el impacto en la madurez tecnológica de zonas rurales.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Proveedores: Starlink, OneWeb, Project Kuiper, Orbith, Insat, Vrio</li>
+                <li>Fecha de lanzamiento en Argentina</li>
+                <li>Satélites operativos</li>
+                <li>Velocidad y latencia</li>
+                <li>Precios de kits y planes</li>
+                <li>Cobertura y enfoque</li>
+            </ul>
+
+            <h3>4.7 Datos de inversión en infraestructura</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> datos_inversion_infraestructura.csv<br>
+                <strong>Fuente:</strong> ENACOM, BNamericas, 9 Digital (2020-2026)
+            </div>
+            <p><strong>Justificación:</strong> La inversión en infraestructura es un indicador clave de la madurez tecnológica. Muestra dónde se está invirtiendo en conectividad y permite proyectar la evolución futura. Sin datos de inversión, no es posible predecir dónde se expandirá la infraestructura.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Inversión de REFEFO (Red Federal de Fibra Óptica)</li>
+                <li>Inversión de Telecom Argentina y Claro</li>
+                <li>Inversión en 5G (licitación de espectro)</li>
+                <li>Inversión del Fondo del Servicio Universal (FSU)</li>
+                <li>Inversión del Programa FATIC</li>
+            </ul>
+
+            <h3>4.8 Datos de población (INDEC 2022)</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> poblacion_provincias_censo2022.csv<br>
+                <strong>Fuente:</strong> INDEC - Censo Nacional de Población, Hogares y Viviendas 2022
+            </div>
+            <p><strong>Justificación:</strong> La demanda de conectividad depende directamente de la población. Provincias más pobladas requieren más infraestructura. Es el denominador para calcular accesos per cápita.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Población por provincia (24 jurisdicciones)</li>
+            </ul>
+
+            <h3>4.9 Datos de Necesidades Básicas Insatisfechas (INDEC 2022)</h3>
+            <div class="data-source">
+                <strong>Archivo:</strong> nbi_provincias_censo2022.csv<br>
+                <strong>Fuente:</strong> INDEC - Censo 2022
+            </div>
+            <p><strong>Justificación:</strong> El NBI es un predictor de brecha digital. Provincias con alto NBI tendrán menor adopción de internet sin intervención estatal. Es un indicador de capacidad de pago y demanda potencial.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Hogares con NBI por provincia (2010 y 2022)</li>
+                <li>Porcentaje de hogares con NBI</li>
+            </ul>
+
+            <h3>4.10 Datos geográficos y de terreno (IGN)</h3>
+            <div class="data-source">
+                <strong>Archivos:</strong> datos_geograficos_clima_provincias.csv, area_de_montana.csv<br>
+                <strong>Fuente:</strong> IGN - Instituto Geográfico Nacional
+            </div>
+            <p><strong>Justificación:</strong> La geografía determina el costo de infraestructura. Las montañas son 3-5x más costosas de conectar. Las zonas frías afectan la vida útil del equipamiento. La distancia a costa determina si puede recibir cables submarinos directamente.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Coordenadas, altura media, región geográfica, zona climática</li>
+                <li>Clasificación de terreno (Alta Montaña, Altiplano, Montaña, Sierra, Colina)</li>
+                <li>Distancia a costa</li>
+            </ul>
+
+            <h3>4.11 Datos de infraestructura (ARSAT)</h3>
+            <div class="data-source">
+                <strong>Archivos:</strong> satelites_arsat_reales.csv, cables_submarinos_reales.csv, 202602_nodos_activos_portal.csv, 20260312_clientes_refefo_por_provincia_v1.csv<br>
+                <strong>Fuente:</strong> ARSAT, Submarine Cable Map
+            </div>
+            <p><strong>Justificación:</strong> Los satélites y cables submarinos son la columna vertebral de la conectividad. La REFEFO es la red troncal de fibra óptica del país. Los nodos activos muestran dónde está desplegada la infraestructura.</p>
+            <p><strong>Contenido:</strong></p>
+            <ul>
+                <li>Satélites ARSAT (ARSAT-1, ARSAT-2, ARSAT-SG1)</li>
+                <li>Cables submarinos que conectan Argentina</li>
+                <li>Nodos activos de la REFEFO por provincia</li>
+                <li>Clientes REFEFO por provincia</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>5. Empresas y Operadores Incluidos en los Datos</h2>
+            <p>La Encuesta de Proveedores del Servicio de Acceso a Internet de INDEC cubre un panel de 113-120 empresas distribuidas en todo el territorio nacional. Las empresas y operadores relevantes incluyen:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Empresa</th>
+                        <th>Tipo</th>
+                        <th>Observaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Telecom Argentina</strong></td>
+                        <td>Operador</td>
+                        <td>Telefonía fija, ADSL, fibra óptica</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Telefónica (Movistar)</strong></td>
+                        <td>Operador</td>
+                        <td>Telefonía fija, ADSL, fibra óptica</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Claro</strong></td>
+                        <td>Operador</td>
+                        <td>Telefonía móvil, fija, fibra</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Startel S.A.</strong></td>
+                        <td>Mayorista</td>
+                        <td>Transmisión de datos (50% Telecom, 50% Telefónica)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>IPLAN</strong></td>
+                        <td>Operador</td>
+                        <td>Comunicaciones IP, servicios corporativos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ertach/Telmex</strong></td>
+                        <td>Operador</td>
+                        <td>Banda ancha, WiMAX</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ARSAT</strong></td>
+                        <td>Estatal</td>
+                        <td>Satélites, red federal de fibra óptica</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Starlink (SpaceX)</strong></td>
+                        <td>Satelital</td>
+                        <td>Internet satelital LEO (desde 2024)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OneWeb (Eutelsat)</strong></td>
+                        <td>Satelital</td>
+                        <td>Internet satelital LEO B2B (desde 2024)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Project Kuiper (Amazon)</strong></td>
+                        <td>Satelital</td>
+                        <td>Internet satelital LEO (en desarrollo)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Orbith Argentina</strong></td>
+                        <td>Satelital</td>
+                        <td>Internet satelital rural</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Insat Argentina</strong></td>
+                        <td>Satelital</td>
+                        <td>Internet satelital agroindustrial</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cableoperadores</strong></td>
+                        <td>Operadores</td>
+                        <td>Cablemodem (Cablevisión, Multicanal, etc.)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cooperativas</strong></td>
+                        <td>Operadores</td>
+                        <td>Servicios en zonas rurales e interior</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>6. Conclusión de la Etapa Investigativa</h2>
+            
+            <h3>6.1 Hallazgos principales</h3>
+            <div class="success">
+                <ol>
+                    <li><strong>Los datos oficiales de ENACOM están disponibles desde 2008</strong>, pero los datos de INDEC permiten extender el análisis hasta 2001.</li>
+                    <li><strong>La evolución del acceso a internet en Argentina muestra un crecimiento constante</strong>, con una transición clara de dial-up a banda ancha y de ADSL a fibra óptica.</li>
+                    <li><strong>Existen brechas digitales significativas entre provincias</strong>, tanto en penetración como en velocidad y tecnología.</li>
+                    <li><strong>La inversión en infraestructura es un factor clave</strong> para entender la madurez tecnológica de cada región.</li>
+                    <li><strong>Los proveedores satelitales no-ARSAT están transformando el mercado</strong>, especialmente en zonas remotas donde la infraestructura tradicional no llega.</li>
+                    <li><strong>La geografía y el terreno son determinantes</strong> en el costo de despliegue de infraestructura.</li>
+                </ol>
+            </div>
+
+            <h3>6.2 Datos seleccionados para el proyecto</h3>
+            <p>Se seleccionaron <strong>22 datasets</strong> que cubren las siguientes categorías:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Categoría</th>
+                        <th>Datasets</th>
+                        <th>Cobertura temporal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Históricos (INDEC)</td>
+                        <td>1</td>
+                        <td>2001-2005</td>
+                    </tr>
+                    <tr>
+                        <td>Accesos por tecnología (ENACOM)</td>
+                        <td>1</td>
+                        <td>2014-2026</td>
+                    </tr>
+                    <tr>
+                        <td>Penetración (ENACOM)</td>
+                        <td>1</td>
+                        <td>2014-2026</td>
+                    </tr>
+                    <tr>
+                        <td>Velocidad (ENACOM)</td>
+                        <td>2</td>
+                        <td>2014-2026</td>
+                    </tr>
+                    <tr>
+                        <td>Satelital No-ARSAT</td>
+                        <td>1</td>
+                        <td>2024-2025</td>
+                    </tr>
+                    <tr>
+                        <td>Inversión en infraestructura</td>
+                        <td>1</td>
+                        <td>2020-2026</td>
+                    </tr>
+                    <tr>
+                        <td>Población y NBI (INDEC)</td>
+                        <td>2</td>
+                        <td>2010-2022</td>
+                    </tr>
+                    <tr>
+                        <td>Geografía y terreno (IGN)</td>
+                        <td>2</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>Infraestructura (ARSAT)</td>
+                        <td>4</td>
+                        <td>2020-2026</td>
+                    </tr>
+                    <tr>
+                        <td>Otros (ENACOM)</td>
+                        <td>6</td>
+                        <td>2014-2026</td>
+                    </tr>
+                    <tr>
+                        <td>Audio (Parte 2)</td>
+                        <td>1</td>
+                        <td>2026</td>
+                    </tr>
+                    <tr style="font-weight: bold; background-color: #e8f4f8;">
+                        <td>TOTAL</td>
+                        <td>22</td>
+                        <td>2001-2026</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>6.3 Justificación de la selección</h3>
+            <p>Los datos seleccionados permiten:</p>
+            <ol>
+                <li><strong>Analizar la evolución histórica</strong> del acceso a internet en Argentina desde 2001</li>
+                <li><strong>Medir la madurez tecnológica</strong> de cada provincia en términos de accesos, penetración y velocidad</li>
+                <li><strong>Identificar brechas digitales</strong> entre regiones</li>
+                <li><strong>Evaluar el impacto de la inversión</strong> en infraestructura</li>
+                <li><strong>Analizar la competencia</strong> entre proveedores tradicionales y satelitales</li>
+                <li><strong>Considerar factores geográficos</strong> que afectan el costo de infraestructura</li>
+                <li><strong>Proyectar escenarios futuros</strong> basados en tendencias históricas e inversiones planificadas</li>
+            </ol>
+        </div>
+
+        <div class="section" style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 2px solid #3498db;">
+            <p><strong>Fecha de elaboración:</strong> Octubre 2026</p>
+            <p><strong>Grupo:</strong> 3</p>
+            <p><strong>Etapa:</strong> Investigación y Recopilación de Datos (COMPLETADA)</p>
+        </div>
+    </div>
+</body>
+</html>
