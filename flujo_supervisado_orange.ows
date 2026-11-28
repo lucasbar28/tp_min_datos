@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="Evaluacion supervisada - Orange3" description="">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="File" position="(60, 300)" />
+		<node id="1" name="Edit Domain" qualified_name="Orange.widgets.data.oweditdomain.OWEditDomain" project_name="Orange3" version="" title="Edit Domain" position="(230, 300)" />
+		<node id="2" name="Data Sampler" qualified_name="Orange.widgets.data.owdatasampler.OWDataSampler" project_name="Orange3" version="" title="Data Sampler" position="(400, 300)" />
+		<node id="3" name="Random Forest" qualified_name="Orange.widgets.model.owrandomforest.OWRandomForest" project_name="Orange3" version="" title="Random Forest" position="(400, 60)" />
+		<node id="4" name="Decision Tree" qualified_name="Orange.widgets.model.owtree.OWTreeLearner" project_name="Orange3" version="" title="Decision Tree" position="(400, 160)" />
+		<node id="5" name="Logistic Regression" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" version="" title="Logistic Regression" position="(400, 400)" />
+		<node id="6" name="Test &amp; Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test &amp; Score" position="(610, 260)" />
+		<node id="7" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" version="" title="Confusion Matrix" position="(830, 170)" />
+		<node id="8" name="ROC Analysis" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" version="" title="ROC Analysis" position="(830, 360)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="1" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="2" source_node_id="2" sink_node_id="6" source_channel="Data Sample" sink_channel="Data" enabled="true" source_channel_id="data_sample" sink_channel_id="train_data" />
+		<link id="3" source_node_id="2" sink_node_id="6" source_channel="Remaining Data" sink_channel="Test Data" enabled="true" source_channel_id="remaining_data" sink_channel_id="test_data" />
+		<link id="4" source_node_id="3" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="5" source_node_id="4" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="6" source_node_id="5" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="7" source_node_id="6" sink_node_id="7" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="8" source_node_id="6" sink_node_id="8" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+	</links>
+	<annotations />
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASVpgYAAAAAAAB9lCiMCmF1dG9jb21taXSUiIwSY29udHJvbEFyZWFWaXNpYmxllIiMA3VybJSM
+O0M6L1VzZXJzL01hcmNlbG8vRGVza3RvcC90cF9taW5fZGF0b3MvZGF0YXNldEV0aXF1ZXRhZG8u
+Y3N2lIwQY29udGV4dF9zZXR0aW5nc5RdlIwVb3Jhbmdld2lkZ2V0LnNldHRpbmdzlIwHQ29udGV4
+dJSTlCmBlH2UKIwGdmFsdWVzlH2UKIwJdmFyaWFibGVzlF2UjA1kb21haW5fZWRpdG9ylH2UaA5d
+lChdlCiMBEFEU0yUjBRPcmFuZ2UuZGF0YS52YXJpYWJsZZSMEkNvbnRpbnVvdXNWYXJpYWJsZZST
+lEsAjACUiGVdlCiMCkNhYmxlbW9kZW2UaBdLAGgYiGVdlCiMDEZpYnJhIE9wdGljYZRoF0sAaBiI
+ZV2UKIwIV2lyZWxlc3OUaBdLAGgYiGVdlCiMBU90cm9zlGgXSwBoGIhlXZQojAVUb3RhbJRoF0sA
+aBiIZV2UKIwYUGVuZXRyYWNpb25fVG90YWxfQWN0dWFslGgXSwBoGIhlXZQojBBQY3RfRmlicmFf
+QWN0dWFslGgXSwBoGIhlXZQojBVQY3RfQ2FibGVtb2RlbV9BY3R1YWyUaBdLAGgYiGVdlCiMD1Bj
+dF9BRFNMX0FjdHVhbJRoF0sAaBiIZV2UKIwWQ2FtYmlvX0hpc3Rvcmljb19GaWJyYZRoF0sAaBiI
+ZV2UKIwbQ2FtYmlvX0hpc3Rvcmljb19DYWJsZW1vZGVtlGgXSwBoGIhlXZQojBVDYW1iaW9fSGlz
+dG9yaWNvX0FEU0yUaBdLAGgYiGVdlCiME1BjdF9XaXJlbGVzc19BY3R1YWyUaBdLAGgYiGVdlCiM
+GUNhbWJpb19IaXN0b3JpY29fV2lyZWxlc3OUaBdLAGgYiGVdlCiMEFBjdF9PdHJvc19BY3R1YWyU
+aBdLAGgYiGVdlCiMFkNhbWJpb19IaXN0b3JpY29fT3Ryb3OUaBdLAGgYiGVdlCiMBEHDsW+UaBdL
+AmgYiGVdlCiMCVRyaW1lc3RyZZRoF0sCaBiIZV2UKIwJUHJvdmluY2lhlGgVjBBEaXNjcmV0ZVZh
+cmlhYmxllJOUSwKM/kJ1ZW5vcyBBaXJlcywgQ0FCQSwgQ2F0YW1hcmNhLCBDaGFjbywgQ2h1YnV0
+LCBDb3JyaWVudGVzLCBDw7NyZG9iYSwgRW50cmUgUsOtb3MsIEZvcm1vc2EsIEp1anV5LCBMYSBQ
+YW1wYSwgTGEgUmlvamEsIE1lbmRvemEsIE1pc2lvbmVzLCBOZXVxdcOpbiwgUsOtbyBOZWdybywg
+U2FsdGEsIFNhbiBKdWFuLCBTYW4gTHVpcywgU2FudGEgQ3J1eiwgU2FudGEgRmUsIFNhbnRpYWdv
+IERlbCBFc3Rlcm8sIFRpZXJyYSBEZWwgRnVlZ28sIFR1Y3Vtw6FulIllXZQojAdDbHVzdGVylGhA
+SwGMDkMxLCBDMiwgQzMsIEM0lIllXZQojApTaWxob3VldHRllGgXSwJoGIhlZXOMC19fdmVyc2lv
+bl9flEsBdYwKYXR0cmlidXRlc5QoaBRLAoaUaBpLAoaUaBxLAoaUaB5LAoaUaCBLAoaUaCJLAoaU
+aCRLAoaUaCZLAoaUaChLAoaUaCpLAoaUaCxLAoaUaC5LAoaUaDBLAoaUaDJLAoaUaDRLAoaUaDZL
+AoaUaDhLAoaUdJSMBW1ldGFzlChoOksChpRoPEsChpRoPl2UKIwMQnVlbm9zIEFpcmVzlIwEQ0FC
+QZSMCUNhdGFtYXJjYZSMBUNoYWNvlIwGQ2h1YnV0lIwKQ29ycmllbnRlc5SMCEPDs3Jkb2JhlIwL
+RW50cmUgUsOtb3OUjAdGb3Jtb3NhlIwFSnVqdXmUjAhMYSBQYW1wYZSMCExhIFJpb2phlIwHTWVu
+ZG96YZSMCE1pc2lvbmVzlIwITmV1cXXDqW6UjApSw61vIE5lZ3JvlIwFU2FsdGGUjAhTYW4gSnVh
+bpSMCFNhbiBMdWlzlIwKU2FudGEgQ3J1epSMCFNhbnRhIEZllIwTU2FudGlhZ28gRGVsIEVzdGVy
+b5SMEFRpZXJyYSBEZWwgRnVlZ2+UjAhUdWN1bcOhbpRlhpRoQ12UKIwCQzGUjAJDMpSMAkMzlIwC
+QzSUZYaUaEZLAoaUdJSMCmNsYXNzX3ZhcnOUKYwSbW9kaWZpZWRfdmFyaWFibGVzlF2UdWJhaEdL
+AnUu
+</properties>
+		<properties node_id="2" format="literal">{'autocommit': True, 'controlAreaVisible': True, 'sampling_type': 0, 'sampleSizePercentage': 80, 'stratify': False, 'use_seed': True, '__version__': 2}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>
