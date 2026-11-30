@@ -167,6 +167,13 @@ historias.append(bloque("Mismo split, mismas features y mismos hiperparámetros.
 historias.append(bloque("La única diferencia material es el preprocesamiento interno de Orange en regresión logística.", cuerpo))
 historias.append(PageBreak())
 
+historias.append(bloque("Dashboard del proyecto", encabezado))
+historias.append(bloque("• Mapa 3D con pydeck: cluster real, baseline y métrica seleccionada por provincia.", cuerpo))
+historias.append(bloque("• Series 2014 T1–2026 T1 de la mezcla tecnológica, apiladas o por líneas.", cuerpo))
+historias.append(bloque("• Ranking con punto actual y horizonte t+4; matriz de confusión y asimetría predicha por Random Forest.", cuerpo))
+historias.append(bloque("• Proyectado vs. esperado a 4 trimestres: puntos porcentuales para porcentajes y % relativo para penetración.", cuerpo))
+historias.append(PageBreak())
+
 historias.append(bloque("Conclusiones", encabezado))
 historias.append(bloque("1. Las métricas ya no reconstruyen el presente: anticipan 4 trimestres.", cuerpo))
 historias.append(bloque("2. Random Forest es el mejor modelo Python (Accuracy 0.8417, F1 macro 0.6409).", cuerpo))
