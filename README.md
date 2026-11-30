@@ -57,7 +57,7 @@ tp_min_datos/
 | `dataset_supervisado.csv` | 1.080 filas con target `Cluster_Future` = cluster 4 trimestres después, por provincia. |
 | `dataset_supervisado_train.csv` | 960 filas, features de 2014–2023. |
 | `dataset_supervisado_test.csv` | 120 filas, features de 2024–2025 T1 (no hay 2027 para etiquetar 2026 T1). |
-| `mapa_3d_modelos.py` / `mapa_3d_modelos_argentina.html` | Visualización 3D original del proyecto, restaurada a su versión inicial. |
+| `mapa_3d_modelos.py` / `mapa_3d_modelos_argentina.html` | Visualización 3D adicional del proyecto, generada por `mapa_3d_modelos.py`. |
 
 ### Flujos y código
 
@@ -71,9 +71,9 @@ tp_min_datos/
 | `modelo_supervisado.py` | Entrena DT, RF, LR y XGBoost; validación con folds expansivos; ROC, SHAP y `resultados_modelos.csv`. |
 | `comparar_modelos.py` | Evalúa los mismos modelos en Orange y Python con split/features idénticos; escribe `comparacion_orange_python.csv/.md`. |
 | `generar_informe_pdf.py` | Convierte `Informe_Tecnico_Final_Grupo3.md` a PDF con tablas y código formateados. |
-| `generar_presentacion.py` | Regenera `Presentacion_Defensa_Grupo3.pdf` con 6 diapositivas y métricas `t+4`. |
+| `generar_presentacion.py` | Regenera `Presentacion_Defensa_Grupo3.pdf` con 7 diapositivas y métricas `t+4`. |
 | `generar_evidencias.py` | Dibuja los diagramas de `evidencias_orange/` directamente desde los `.ows`. |
-| `app.py` | Dashboard Streamlit original **Evolución del Internet en Argentina - 3D**, restaurado a su versión inicial; sin vistas ni navegación agregadas. |
+| `app.py` | Dashboard Streamlit **Evolución del Internet en Argentina - 3D**: mapa pydeck, series tecnológicas t+4, diagnóstico del Random Forest y comparación proyectado vs. esperado. |
 
 ---
 
@@ -157,9 +157,11 @@ Detalle completo en `comparacion_orange_python.md` y `comparacion_orange_python.
 
 ### Dashboard (`app.py`)
 
-- Se restauró el dashboard 3D original **Evolución del Internet en Argentina - 3D** desde la versión inicial del repositorio.
-- No tiene selector de vistas, navegación entre páginas ni nuevas secciones agregadas.
-- `mapa_3d_modelos.py` y `mapa_3d_modelos_argentina.html` también están en su versión inicial.
+- Mapa 3D con pydeck: cluster real por provincia, columna blanca de baseline y columna roja de la métrica seleccionada, con filtros de año, trimestre y provincia.
+- Evolución trimestral 2014 T1–2026 T1 de las cinco tecnologías, en vista apilada o de líneas, para el promedio nacional o una provincia.
+- Ranking provincial con punto actual y trayectoria al horizonte `t+4`; matriz de confusión y lectura del Random Forest en el test prospectivo.
+- Asimetría anual `Cluster` real vs. `Pred_Cluster_Future` (predicción del Random Forest) y gráfico *proyectado vs. esperado* a 4 trimestres, gobernado por el selector de métrica: puntos porcentuales para porcentajes y % relativo para `Penetración total`.
+- Detalle técnico y de uso en `Informe_app_py.md`. `mapa_3d_modelos.py` y `mapa_3d_modelos_argentina.html` permanecen como visualización 3D adicional.
 
 ---
 
@@ -170,6 +172,7 @@ Detalle completo en `comparacion_orange_python.md` y `comparacion_orange_python.
 ```text
 Python 3.14
 streamlit==1.67.0
+pydeck==0.9.3
 pandas==3.0.6
 numpy==2.5.3
 plotly==7.1.0
@@ -234,9 +237,9 @@ streamlit run app.py
 2. **Clases ausentes y desbalance:** `C1` no aparece en el test `t+4` y `C4` tiene 10 casos. Las métricas macro bajas reflejan ese desbalance real.
 3. **RF en la tabla comparativa:** se usa semilla 0 para igualar Orange GUI; `modelo_supervisado.py` usa semilla 42, por lo que sus cifras difieren levemente.
 4. **Tree en Orange GUI:** el widget `Tree` usa el árbol propio de Orange; la tabla comparativa usa `SklTreeLearner` para que la comparación con scikit-learn sea pareja.
-5. **Ventana de test:** con target `t+4`, 2026 T1 queda sin etiqueta observable, por eso el test termina en 2025 T1.
+5. **Ventana de test:** con target `t+4`, 2026 T1 queda sin etiqueta observable, por eso el test termina en 2025 T1. El dashboard completa ese horizonte con `Pred_Cluster_Future`, generado por el Random Forest.
 6. **Capturas y entregables:** informe, presentación y diagramas se regeneran con `generar_informe_pdf.py`, `generar_presentacion.py` y `generar_evidencias.py`; el plan de trabajo sigue pendiente de actualización.
-7. **Mapa único:** se eliminaron `mapa_3d_modelos.py` y `mapa_3d_modelos_argentina.html`; `app.py` es el único script de mapa/dashboard.
+7. **Mapas:** `app.py` contiene el mapa pydeck del dashboard y `mapa_3d_modelos.py` genera `mapa_3d_modelos_argentina.html` como visualización adicional.
 
 ---
 
@@ -245,10 +248,10 @@ streamlit run app.py
 - Dataset etiquetado: 1.176 filas, 22 columnas, 0 nulos.
 - Dataset supervisado: 1.080 filas, 960 train / 120 test, target `Cluster_Future`.
 - Flujos Orange: 16 nodos/16 enlaces (no supervisado) y 8 nodos/7 enlaces (supervisado), ambos con XML válido.
-- `python -m py_compile` sin errores para todos los `.py`; `app.py` original importado sin errores.
+- `python -m py_compile` sin errores para todos los `.py`; `app.py` actual importado sin errores.
 - Comparación Orange/Python exportada en CSV y Markdown.
 - Asserts del dataset: 1.176 filas, 24 provincias, 49 trimestres, conteos `429/247/452/48` y `C1 == 0` en test.
-- `app.py`, `Informe_app_py.md`, `mapa_3d_modelos.py` y `mapa_3d_modelos_argentina.html` restaurados idénticos a `HEAD`.
+- `app.py` y `Informe_app_py.md` actualizados con el dashboard vigente; `mapa_3d_modelos.py` y `mapa_3d_modelos_argentina.html` conservados como visualización adicional.
 - Gráficos regenerados con el nuevo target; dependencias de `requirements.txt` fijadas.
 
 ---
