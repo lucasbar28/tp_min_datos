@@ -1,39 +1,10 @@
-import json
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-import pydeck as pdk
 import streamlit as st
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-
-from baseline import (
-    ANIO_PROYECTADO,
-    METRIC_COLUMNS,
-    agregar_baseline,
-    cargar_dataset_completo,
-    etiqueta_anio,
-)
-
-TODOS_ANIOS = "Todos los años"
-CLUSTERS = ["C1", "C2", "C3", "C4"]
-CLUSTER_COLORS = {
-    "C1": "#94A3B8",
-    "C2": "#22C55E",
-    "C3": "#F59E0B",
-    "C4": "#A78BFA",
-}
-CLUSTER_COLORS_RGB = {
-    "C1": [148, 163, 184],
-    "C2": [34, 197, 94],
-    "C3": [245, 158, 11],
-    "C4": [167, 139, 250],
-}
 
 # Configuración de página
 st.set_page_config(
@@ -169,7 +140,33 @@ st.markdown(
 
 @st.cache_data
 def load_and_train():
-    df = cargar_dataset_completo()
+    df = pd.read_csv("datasetEtiquetado.csv", skiprows=[1, 2])
+    num_cols = [
+        "Año",
+        "Trimestre",
+        "ADSL",
+        "Cablemodem",
+        "Fibra Optica",
+        "Wireless",
+        "Otros",
+        "Total",
+        "Penetracion_Total_Actual",
+        "Pct_Fibra_Actual",
+        "Pct_Cablemodem_Actual",
+        "Pct_ADSL_Actual",
+        "Cambio_Historico_Fibra",
+        "Cambio_Historico_Cablemodem",
+        "Cambio_Historico_ADSL",
+        "Pct_Wireless_Actual",
+        "Cambio_Historico_Wireless",
+        "Pct_Otros_Actual",
+        "Cambio_Historico_Otros",
+        "Silhouette",
+    ]
+    for col in num_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+
     feature_cols = [
         "Pct_Fibra_Actual",
         "Pct_Cablemodem_Actual",
@@ -183,694 +180,597 @@ def load_and_train():
     ]
 
     df_model = df.dropna(subset=feature_cols + ["Cluster", "Año"]).copy()
-    train_df = df_model[df_model["Año"] <= ANIO_PROYECTADO - 3]
+    train_df = df_model[df_model["Año"] <= 2023]
+    test_df = df_model[df_model["Año"] >= 2024].copy()
 
     clf = make_pipeline(
         StandardScaler(), LogisticRegression(max_iter=1000, random_state=42)
     )
     clf.fit(train_df[feature_cols], train_df["Cluster"])
-    df_model["Pred_Supervisado"] = clf.predict(df_model[feature_cols])
-    df_model["Acierto_Supervisado"] = (
-        df_model["Pred_Supervisado"] == df_model["Cluster"]
+    test_df["Pred_Supervisado"] = clf.predict(test_df[feature_cols])
+    test_df["Acierto_Supervisado"] = (
+        test_df["Pred_Supervisado"] == test_df["Cluster"]
     ).astype(float) * 100.0
 
-    df_model = df_model.sort_values(["Provincia", "Año", "Trimestre"]).copy()
-    df_model["Cluster_Future"] = df_model.groupby("Provincia")["Cluster"].shift(-4)
-    df_future = df_model.dropna(subset=["Cluster_Future"]).copy()
-    clases = sorted(df_future["Cluster_Future"].unique())
-    train_future = df_future[df_future["Año"] <= 2023]
-    test_future = df_future[df_future["Año"] >= 2024]
-
-    rf = RandomForestClassifier(
-        random_state=42, n_estimators=200, max_depth=None, min_samples_leaf=1
-    )
-    rf.fit(train_future[feature_cols], train_future["Cluster_Future"])
-    df_model["Pred_Cluster_Future"] = rf.predict(df_model[feature_cols])
-    predicciones = rf.predict(test_future[feature_cols])
-    matriz = confusion_matrix(
-        test_future["Cluster_Future"], predicciones, labels=clases
-    )
-    matriz_df = pd.DataFrame(matriz, index=clases, columns=clases)
-
-    return df_model, matriz_df
+    return test_df
 
 
 @st.cache_data
-def load_provincias_geojson():
-    geo_path = Path(__file__).resolve().parent / "provincias_argentina.geojson"
-    with geo_path.open("r", encoding="utf-8") as f:
-        geojson = json.load(f)
+def build_3d_map(cache_key, filtered_df):
+    latest_df = filtered_df[
+        (filtered_df["Año"] == 2026) & (filtered_df["Trimestre"] == 1)
+    ].set_index("Provincia")
 
-    name_map = {
-        "Ciudad Autónoma de Buenos Aires": "CABA",
-        "Santiago del Estero": "Santiago Del Estero",
-        "Tierra del Fuego, Antártida e Islas del Atlántico Sur": "Tierra Del Fuego",
+    prov_polygons = {
+        "Jujuy": [
+            (-67.2, -22.0),
+            (-65.1, -22.0),
+            (-64.3, -23.5),
+            (-65.3, -24.5),
+            (-66.9, -24.2),
+        ],
+        "Salta": [
+            (-68.5, -24.2),
+            (-66.9, -24.2),
+            (-65.3, -24.5),
+            (-64.3, -23.5),
+            (-65.1, -22.0),
+            (-62.3, -22.0),
+            (-62.3, -24.2),
+            (-63.5, -26.2),
+            (-65.0, -26.3),
+            (-66.5, -26.0),
+            (-68.5, -25.5),
+        ],
+        "Formosa": [
+            (-62.3, -22.0),
+            (-60.5, -23.5),
+            (-57.7, -25.3),
+            (-58.4, -26.8),
+            (-61.7, -24.3),
+            (-62.3, -24.2),
+        ],
+        "Chaco": [
+            (-63.4, -24.2),
+            (-61.7, -24.3),
+            (-58.4, -26.8),
+            (-58.8, -28.0),
+            (-61.7, -28.0),
+            (-63.4, -26.2),
+        ],
+        "Tucumán": [(-66.1, -26.1), (-64.5, -26.1), (-64.5, -28.0), (-66.1, -28.0)],
+        "Santiago Del Estero": [
+            (-65.0, -26.3),
+            (-63.4, -26.2),
+            (-61.7, -28.0),
+            (-61.7, -30.4),
+            (-64.8, -30.4),
+            (-64.5, -28.0),
+        ],
+        "Catamarca": [
+            (-69.0, -25.5),
+            (-66.5, -26.0),
+            (-66.1, -26.1),
+            (-66.1, -28.0),
+            (-65.0, -29.8),
+            (-68.5, -29.0),
+        ],
+        "La Rioja": [
+            (-69.6, -28.3),
+            (-68.5, -29.0),
+            (-65.0, -29.8),
+            (-65.5, -31.8),
+            (-68.5, -31.5),
+        ],
+        "San Juan": [(-70.5, -28.5), (-68.5, -31.5), (-67.0, -32.2), (-69.8, -32.5)],
+        "Mendoza": [(-70.4, -32.4), (-67.0, -32.2), (-66.6, -36.0), (-70.3, -36.5)],
+        "San Luis": [
+            (-67.3, -31.9),
+            (-65.0, -31.9),
+            (-65.1, -36.0),
+            (-66.6, -36.0),
+            (-67.0, -32.2),
+        ],
+        "Córdoba": [
+            (-65.5, -30.0),
+            (-62.0, -30.4),
+            (-61.8, -35.0),
+            (-65.1, -35.0),
+            (-65.0, -31.9),
+        ],
+        "Santa Fe": [
+            (-62.0, -28.0),
+            (-58.9, -28.0),
+            (-59.5, -31.5),
+            (-58.4, -33.3),
+            (-61.8, -34.4),
+            (-61.8, -30.4),
+        ],
+        "Corrientes": [
+            (-59.5, -27.4),
+            (-55.7, -27.5),
+            (-56.8, -29.7),
+            (-57.8, -30.7),
+            (-59.6, -30.4),
+        ],
+        "Misiones": [(-56.0, -27.4), (-54.6, -25.6), (-53.6, -26.3), (-55.0, -28.0)],
+        "Entre Ríos": [
+            (-60.4, -30.3),
+            (-57.8, -30.3),
+            (-58.3, -33.7),
+            (-59.8, -33.5),
+        ],
+        "Buenos Aires": [
+            (-63.4, -33.3),
+            (-59.8, -33.5),
+            (-58.5, -34.5),
+            (-56.7, -36.3),
+            (-57.6, -38.1),
+            (-62.1, -39.0),
+            (-62.3, -41.0),
+            (-63.4, -41.0),
+        ],
+        "CABA": [(-58.55, -34.52), (-58.33, -34.52), (-58.33, -34.70), (-58.55, -34.70)],
+        "La Pampa": [
+            (-68.3, -35.0),
+            (-63.4, -35.0),
+            (-63.4, -39.0),
+            (-65.5, -39.2),
+            (-68.3, -37.6),
+        ],
+        "Neuquén": [(-71.6, -36.5), (-68.3, -37.6), (-68.0, -40.7), (-71.8, -41.0)],
+        "Río Negro": [
+            (-71.8, -40.8),
+            (-68.0, -40.7),
+            (-65.5, -39.2),
+            (-62.8, -41.0),
+            (-65.1, -42.0),
+            (-71.8, -42.0),
+        ],
+        "Chubut": [
+            (-72.0, -42.0),
+            (-65.1, -42.0),
+            (-65.5, -44.8),
+            (-67.5, -46.0),
+            (-71.7, -46.0),
+        ],
+        "Santa Cruz": [
+            (-73.4, -46.0),
+            (-67.5, -46.0),
+            (-65.8, -47.8),
+            (-68.5, -51.6),
+            (-72.3, -52.2),
+        ],
+        "Tierra Del Fuego": [
+            (-68.6, -52.6),
+            (-65.2, -54.7),
+            (-67.8, -55.0),
+            (-68.6, -54.8),
+        ],
     }
-    for feature in geojson.get("features", []):
-        props = feature.setdefault("properties", {})
-        nombre = props.get("nombre", "")
-        props["nombre_dataset"] = name_map.get(nombre, nombre)
-    return geojson
 
-
-def build_3d_map(cache_key, periodo_df, metrica_label, periodo_mapa_proyectado):
-    geojson = load_provincias_geojson()
-    map_df = periodo_df.copy()
-    map_df["Cluster_Real"] = map_df["Cluster"].astype(str)
-    map_df = map_df.sort_values("Provincia")
-
-    by_prov = {
-        str(row["Provincia"]): {
-            "cluster": row["Cluster_Real"],
-            "valor": float(row["Valor"]),
-            "baseline": float(row["Baseline"]),
-            "delta": float(row["Delta"]),
-        }
-        for _, row in map_df.iterrows()
+    bar_anchors = {
+        "Jujuy": (-65.8, -23.1),
+        "Salta": (-64.3, -24.6),
+        "Formosa": (-60.2, -24.5),
+        "Chaco": (-60.7, -26.5),
+        "Tucumán": (-65.3, -27.0),
+        "Santiago Del Estero": (-63.3, -28.0),
+        "Catamarca": (-67.2, -27.4),
+        "La Rioja": (-67.3, -29.8),
+        "San Juan": (-68.8, -30.8),
+        "Mendoza": (-68.6, -34.2),
+        "San Luis": (-66.1, -33.7),
+        "Córdoba": (-63.7, -32.2),
+        "Santa Fe": (-60.7, -30.8),
+        "Corrientes": (-57.8, -28.8),
+        "Misiones": (-54.7, -26.9),
+        "Entre Ríos": (-59.1, -32.0),
+        "Buenos Aires": (-60.6, -36.5),
+        "CABA": (-57.5, -34.7),
+        "La Pampa": (-65.6, -37.0),
+        "Neuquén": (-70.0, -38.8),
+        "Río Negro": (-67.1, -40.7),
+        "Chubut": (-68.6, -43.8),
+        "Santa Cruz": (-69.8, -48.6),
+        "Tierra Del Fuego": (-67.4, -54.1),
     }
 
-    features = []
-    for feature in geojson.get("features", []):
-        props = dict(feature.get("properties", {}))
-        prov = props.get("nombre_dataset")
-        info = by_prov.get(prov)
-        cluster = info["cluster"] if info else "—"
-        rgb = CLUSTER_COLORS_RGB.get(cluster, [100, 116, 139])
-        props["cluster"] = cluster
-        props["fill_color"] = [*rgb, 120 if info else 25]
-        props["detalle"] = (
-            f"{prov} · {cluster} · {metrica_label} {info['valor']:.1f} · "
-            f"Baseline {info['baseline']:.1f} · Delta {info['delta']:+.1f}"
-            if info
-            else f"{prov} · sin datos"
-        )
-        item = dict(feature)
-        item["properties"] = props
-        features.append(item)
+    fig = go.Figure()
 
-    tile_layer = pdk.Layer(
-        "TileLayer",
-        data=(
-            "https://server.arcgisonline.com/ArcGIS/rest/services/"
-            "World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        ),
-        tile_size=256,
-        min_zoom=0,
-        max_zoom=19,
-        max_requests=-1,
-        attribution="Tiles © Esri",
-    )
-    geo_layer = pdk.Layer(
-        "GeoJsonLayer",
-        data=features,
-        stroked=True,
-        filled=True,
-        get_fill_color="properties.fill_color",
-        get_line_color=[248, 250, 252, 150],
-        line_width_min_pixels=1,
-        get_line_width=1,
-        opacity=0.75,
-        pickable=True,
-        auto_highlight=True,
-    )
-
-    centers = {}
-    for feature in geojson.get("features", []):
-        props = feature.get("properties", {})
-        prov = props.get("nombre_dataset")
-        centroid = props.get("centroide", {})
-        if prov and "lon" in centroid and "lat" in centroid:
-            centers[prov] = (float(centroid["lon"]), float(centroid["lat"]))
-
-    label_offsets = {
-        "CABA": (1.8, 0.4),
-        "Buenos Aires": (1.0, 0.0),
-        "Tierra Del Fuego": (3.5, 1.0),
-        "Santa Cruz": (0.5, 0.0),
-    }
-    columns = []
-    for _, row in map_df.iterrows():
-        prov = str(row["Provincia"])
-        if prov not in centers:
-            continue
-        lon, lat = centers[prov]
-        off_lon, off_lat = label_offsets.get(prov, (0.0, 0.0))
-        lon += off_lon
-        lat += off_lat
-        gap = 0.45 if prov != "CABA" else 0.18
-        baseline = float(row["Baseline"])
-        valor = float(row["Valor"])
-        delta = float(row["Delta"])
-        columns.append(
-            {
-                "provincia": prov,
-                "lon": lon - gap,
-                "lat": lat,
-                "altura": baseline,
-                "color": [248, 250, 252, 235],
-                "detalle": f"{prov} · Baseline {baseline:.1f} · Delta {delta:+.1f}",
-            }
-        )
-        columns.append(
-            {
-                "provincia": prov,
-                "lon": lon + gap,
-                "lat": lat,
-                "altura": valor,
-                "color": [239, 68, 68, 235],
-                "detalle": (
-                    f"{prov} · {metrica_label} {valor:.1f} · "
-                    f"Baseline {baseline:.1f} · Delta {delta:+.1f}"
-                ),
-            }
-        )
-
-    column_layer = pdk.Layer(
-        "ColumnLayer",
-        data=columns,
-        get_position="[lon, lat]",
-        get_elevation="altura",
-        elevation_scale=6000,
-        radius=22000,
-        disk_resolution=12,
-        coverage=0.9,
-        extruded=True,
-        get_fill_color="color",
-        pickable=True,
-        auto_highlight=True,
-    )
-
-    return pdk.Deck(
-        layers=[tile_layer, geo_layer, column_layer],
-        initial_view_state=pdk.ViewState(
-            latitude=-38.5,
-            longitude=-63.5,
-            zoom=3.15,
-            pitch=45,
-            bearing=0,
-        ),
-        map_style=None,
-        tooltip={"text": "{detalle}"},
-    )
-
-
-def cluster_legend_html(map_df, periodo_mapa_proyectado):
-    anio = int(map_df["Año"].iloc[0]) if not map_df.empty else None
-    periodo_sufijo = (
-        f"en {anio} (proyectado)"
-        if periodo_mapa_proyectado and anio is not None
-        else "en este año"
-    )
-    items = []
-    for cluster in CLUSTERS:
-        count = int((map_df["Cluster"].astype(str) == cluster).sum())
-        suffix = "provincia" if count == 1 else "provincias"
-        color = CLUSTER_COLORS[cluster]
-        items.append(
-            '<div style="display:flex;align-items:center;gap:7px;margin:3px 0;'
-            'font-size:11px;color:#F8FAFC;">'
-            f'<span style="width:10px;height:10px;background:{color};'
-            'border-radius:2px;display:inline-block;"></span>'
-            f"{cluster} · {count} {suffix} {periodo_sufijo}</div>"
-        )
-    return (
-        '<div style="background:rgba(15,23,42,0.88);border:1px solid '
-        'rgba(148,163,184,0.35);border-radius:8px;padding:8px 10px;">'
-        + "".join(items)
-        + "</div>"
-    )
-
-
-def periodo_unico_para_mapa(df):
-    if df.empty:
-        return df.copy(), "—", False
-    periodos = (
-        df[["Año", "Trimestre"]].drop_duplicates().sort_values(["Año", "Trimestre"])
-    )
-    fila = periodos.iloc[-1]
-    periodo_df = df[
-        (df["Año"] == fila["Año"]) & (df["Trimestre"] == fila["Trimestre"])
-    ].copy()
-    etiqueta = f"{int(fila['Trimestre'])}T {etiqueta_anio(fila['Año'])}"
-    return periodo_df, etiqueta, bool(fila["Año"] >= ANIO_PROYECTADO)
-
-
-TECNOLOGIAS = [
-    ("Fibra Óptica", "Pct_Fibra_Actual", "#38BDF8"),
-    ("Cablemódem", "Pct_Cablemodem_Actual", "#F59E0B"),
-    ("ADSL", "Pct_ADSL_Actual", "#94A3B8"),
-    ("Wireless", "Pct_Wireless_Actual", "#34D399"),
-    ("Otros", "Pct_Otros_Actual", "#A78BFA"),
-]
-AGREGADO_NACIONAL = "Promedio nacional"
-
-
-def serie_tecnologias(df):
-    return (
-        df.groupby(["Año", "Trimestre"], as_index=False)
-        .agg({columna: "mean" for _, columna, _ in TECNOLOGIAS})
-        .sort_values(["Año", "Trimestre"])
-    )
-
-
-def etiqueta_periodo(fila):
-    return f"{int(fila['Trimestre'])}T {int(fila['Año'])}"
-
-
-def build_tecnologia_chart(df_tecnologia, modo="apilado"):
-    grafico = go.Figure()
-    periodos = [etiqueta_periodo(fila) for _, fila in df_tecnologia.iterrows()]
-
-    if modo == "apilado":
-        for nombre, columna, color in TECNOLOGIAS:
-            grafico.add_trace(
-                go.Scatter(
-                    x=periodos,
-                    y=df_tecnologia[columna],
-                    mode="lines",
-                    stackgroup="mix",
-                    line=dict(color=color, width=0.5),
-                    name=nombre,
-                    hovertemplate="%{x}<br>" + nombre + ": %{y:.1f}%<extra></extra>",
-                )
+    for lon_g in np.arange(-75, -52, 2.5):
+        fig.add_trace(
+            go.Scatter3d(
+                x=[lon_g, lon_g],
+                y=[-56, -21],
+                z=[-2.6, -2.6],
+                mode="lines",
+                line=dict(color="rgba(148, 163, 184, 0.14)", width=1),
+                hoverinfo="skip",
+                showlegend=False,
             )
-        titulo_y = "Participación (%)"
-    else:
-        for nombre, columna, color in TECNOLOGIAS:
-            grafico.add_trace(
-                go.Scatter(
-                    x=periodos,
-                    y=df_tecnologia[columna],
-                    mode="lines+markers" if len(periodos) <= 12 else "lines",
-                    line=dict(color=color, width=2.5 if nombre == "Fibra Óptica" else 2),
-                    marker=dict(size=4),
-                    name=nombre,
-                    hovertemplate="%{x}<br>" + nombre + ": %{y:.1f}%<extra></extra>",
-                )
-            )
-        titulo_y = "Participación (%)"
-
-    grafico.update_layout(
-        barmode="stack",
-        paper_bgcolor="#11192C",
-        plot_bgcolor="#11192C",
-        height=230,
-        margin=dict(l=8, r=8, t=26, b=8),
-        legend=dict(
-            orientation="h",
-            y=1.15,
-            x=0,
-            font=dict(color="#CBD5E1", size=11),
-        ),
-        xaxis=dict(
-            tickfont=dict(color="#94A3B8", size=10),
-            showgrid=False,
-            nticks=8 if len(periodos) > 20 else len(periodos),
-        ),
-        yaxis=dict(
-            tickfont=dict(color="#94A3B8", size=10),
-            gridcolor="rgba(148, 163, 184, 0.12)",
-            title=titulo_y,
-            range=[0, 100],
-        ),
-        hovermode="x unified",
-    )
-    return grafico
-
-
-def build_confusion_chart(matriz_df):
-    clases = list(matriz_df.columns)
-    matriz = matriz_df.to_numpy()
-    texto = [
-        [f"{clases[i]} → {clases[j]}<br>{matriz[i, j]} filas" for j in range(len(clases))]
-        for i in range(len(clases))
-    ]
-    grafico = go.Figure(
-        go.Heatmap(
-            z=matriz,
-            x=[f"Predicho {c}" for c in clases],
-            y=[f"Real {c}" for c in clases],
-            text=texto,
-            texttemplate="%{z}",
-            hovertemplate="%{text}<extra></extra>",
-            colorscale="Blues",
-            showscale=True,
-            colorbar=dict(tickfont=dict(color="#94A3B8", size=10)),
         )
-    )
-    grafico.update_layout(
-        paper_bgcolor="#11192C",
-        plot_bgcolor="#11192C",
-        height=230,
-        margin=dict(l=8, r=8, t=26, b=8),
-        xaxis=dict(tickfont=dict(color="#CBD5E1", size=11), showgrid=False),
-        yaxis=dict(tickfont=dict(color="#CBD5E1", size=11), showgrid=False),
-    )
-    return grafico
-
-
-def build_transicion_chart(df, df_base):
-    agg = (
-        df.groupby("Provincia", as_index=False)
-        .agg(
-            Fibra=("Pct_Fibra_Actual", "mean"),
-            ADSL=("Pct_ADSL_Actual", "mean"),
-            Penetracion=("Penetracion_Total_Actual", "mean"),
-            Cluster=("Cluster", "last"),
-        )
-        .sort_values("Fibra", ascending=True)
-    )
-
-    grafico = go.Figure()
-    grafico.add_trace(
-        go.Bar(
-            y=agg["Provincia"],
-            x=agg["Fibra"],
-            orientation="h",
-            name="Fibra Óptica (%)",
-            marker_color="#38BDF8",
-            customdata=agg[["ADSL", "Penetracion", "Cluster"]],
-            hovertemplate=(
-                "%{y}<br>Fibra: %{x:.1f}%<br>ADSL: %{customdata[0]:.1f}%"
-                "<br>Penetración: %{customdata[1]:.2f} c/100 hab."
-                "<br>Cluster: %{customdata[2]}<extra></extra>"
-            ),
-        )
-    )
-
-    for cluster in CLUSTERS:
-        subset = agg[agg["Cluster"].astype(str) == cluster]
-        if subset.empty:
-            continue
-        grafico.add_trace(
-            go.Scatter(
-                x=subset["Fibra"],
-                y=subset["Provincia"],
-                mode="markers",
-                marker=dict(
-                    color=CLUSTER_COLORS[cluster],
-                    size=9,
-                    symbol="diamond",
-                    line=dict(color="#F8FAFC", width=1),
-                ),
-                name=f"Cluster {cluster}",
-                hovertemplate=(
-                    "%{y}<br>Fibra: %{x:.1f}%<br>Cluster " + cluster + "<extra></extra>"
-                ),
+    for lat_g in np.arange(-56, -20, 2.5):
+        fig.add_trace(
+            go.Scatter3d(
+                x=[-75, -52],
+                y=[lat_g, lat_g],
+                z=[-2.6, -2.6],
+                mode="lines",
+                line=dict(color="rgba(148, 163, 184, 0.14)", width=1),
+                hoverinfo="skip",
+                showlegend=False,
             )
         )
 
-    base = df_base.copy()
-    base["Periodo"] = (
-        base["Año"].astype(int) * 4 + base["Trimestre"].astype(int) - 1
-    )
-    futuros = dict(
-        zip(zip(base["Provincia"], base["Periodo"]), base["Pct_Fibra_Actual"])
-    )
+    def add_extruded_province(poly_pts, z_bottom=-2.4, z_top=0.0):
+        n = len(poly_pts)
+        xs = [p[0] for p in poly_pts]
+        ys = [p[1] for p in poly_pts]
+        cx, cy = np.mean(xs), np.mean(ys)
+        vx, vy, vz = xs + [cx], ys + [cy], [z_top] * (n + 1)
+        i_idx, j_idx, k_idx = [], [], []
+        for idx in range(n):
+            nxt = (idx + 1) % n
+            i_idx.append(idx)
+            j_idx.append(nxt)
+            k_idx.append(n)
 
-    actual_x, actual_y, actual_txt = [], [], []
-    futuro_x, futuro_y, futuro_txt = [], [], []
-    linea_x, linea_y = [], []
-    for provincia in agg["Provincia"]:
-        grupo = df[df["Provincia"] == provincia].copy()
-        if grupo.empty:
-            continue
-        grupo["Periodo"] = (
-            grupo["Año"].astype(int) * 4 + grupo["Trimestre"].astype(int) - 1
-        )
-        candidatos = grupo.sort_values("Periodo").iloc[::-1]
-        seleccion = None
-        for _, fila in candidatos.iterrows():
-            periodo_candidato = int(fila["Periodo"])
-            if (provincia, periodo_candidato + 4) in futuros:
-                seleccion = (
-                    periodo_candidato,
-                    float(fila["Pct_Fibra_Actual"]),
-                )
-                break
-        if seleccion is None:
-            ultima = candidatos.iloc[0]
-            seleccion = (int(ultima["Periodo"]), float(ultima["Pct_Fibra_Actual"]))
-        periodo, valor = seleccion
-        etiqueta_t = f"{periodo // 4} T{periodo % 4 + 1}"
-        actual_x.append(valor)
-        actual_y.append(provincia)
-        actual_txt.append(
-            f"{provincia}<br>Actual ({etiqueta_t}): {valor:.1f}%<extra></extra>"
-        )
-        futuro = futuros.get((provincia, periodo + 4))
-        if futuro is None:
-            continue
-        futuro = float(futuro)
-        linea_x.extend([valor, futuro, None])
-        linea_y.extend([provincia, provincia, None])
-        futuro_x.append(futuro)
-        futuro_y.append(provincia)
-        futuro_txt.append(
-            f"{provincia}<br>t+4: {futuro:.1f}%<br>Delta: {futuro - valor:+.1f} p.p.<extra></extra>"
+        fig.add_trace(
+            go.Mesh3d(
+                x=vx,
+                y=vy,
+                z=vz,
+                i=i_idx,
+                j=j_idx,
+                k=k_idx,
+                color="#334155",
+                opacity=0.96,
+                lighting=dict(ambient=0.65, diffuse=0.75, specular=0.25, roughness=0.5),
+                hoverinfo="skip",
+                showlegend=False,
+            )
         )
 
-    grafico.add_trace(
-        go.Scatter(
-            x=linea_x,
-            y=linea_y,
-            mode="lines",
-            line=dict(color="#E2E8F0", width=1.5, dash="dot"),
-            name="Trayectoria t → t+4",
+        wall_x, wall_y, wall_z, wi, wj, wk = [], [], [], [], [], []
+        for idx in range(n):
+            nxt = (idx + 1) % n
+            base = len(wall_x)
+            wall_x.extend([xs[idx], xs[nxt], xs[nxt], xs[idx]])
+            wall_y.extend([ys[idx], ys[nxt], ys[nxt], ys[idx]])
+            wall_z.extend([z_top, z_top, z_bottom, z_bottom])
+            wi.extend([base, base])
+            wj.extend([base + 1, base + 2])
+            wk.extend([base + 2, base + 3])
+
+        fig.add_trace(
+            go.Mesh3d(
+                x=wall_x,
+                y=wall_y,
+                z=wall_z,
+                i=wi,
+                j=wj,
+                k=wk,
+                color="#64748B",
+                opacity=0.92,
+                lighting=dict(ambient=0.5, diffuse=0.8, specular=0.35),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+
+        fig.add_trace(
+            go.Scatter3d(
+                x=xs + [xs[0]],
+                y=ys + [ys[0]],
+                z=[z_top + 0.08] * (n + 1),
+                mode="lines",
+                line=dict(color="#E2E8F0", width=2.2),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+        fig.add_trace(
+            go.Scatter3d(
+                x=xs + [xs[0]],
+                y=ys + [ys[0]],
+                z=[z_bottom] * (n + 1),
+                mode="lines",
+                line=dict(color="#94A3B8", width=1.4),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+
+    def add_3d_bar(
+        x_center, y_center, height, dx, dy, color, hover_text, name, show_legend
+    ):
+        x0, x1 = x_center - dx / 2.0, x_center + dx / 2.0
+        y0, y1 = y_center - dy / 2.0, y_center + dy / 2.0
+        z0, z1 = 0.1, max(height, 1.5)
+
+        vx = [x0, x1, x1, x0, x0, x1, x1, x0]
+        vy = [y0, y0, y1, y1, y0, y0, y1, y1]
+        vz = [z0, z0, z0, z0, z1, z1, z1, z1]
+        i = [0, 0, 4, 4, 0, 0, 1, 1, 2, 2, 3, 3]
+        j = [1, 2, 5, 6, 1, 5, 2, 6, 3, 7, 0, 4]
+        k = [2, 3, 6, 7, 5, 4, 6, 5, 7, 6, 4, 7]
+
+        fig.add_trace(
+            go.Mesh3d(
+                x=vx,
+                y=vy,
+                z=vz,
+                i=i,
+                j=j,
+                k=k,
+                color=color,
+                opacity=0.98,
+                flatshading=True,
+                lighting=dict(ambient=0.72, diffuse=0.85, specular=0.45, roughness=0.35),
+                hovertemplate=hover_text + "<extra></extra>",
+                name=name,
+                showlegend=show_legend,
+            )
+        )
+        fig.add_trace(
+            go.Scatter3d(
+                x=[x0, x1, x1, x0, x0],
+                y=[y0, y0, y1, y1, y0],
+                z=[z1, z1, z1, z1, z1],
+                mode="lines",
+                line=dict(color="rgba(255,255,255,0.45)", width=1.2),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+
+    for poly in prov_polygons.values():
+        add_extruded_province(poly)
+
+    dx, dy, gap = 0.34, 0.34, 0.24
+    first_sup, first_unsup = True, True
+    label_lons, label_lats, label_zs, label_texts = [], [], [], []
+
+    for prov, grp in filtered_df.groupby("Provincia"):
+        if prov not in bar_anchors:
+            continue
+        ax_lon, ax_lat = bar_anchors[prov]
+        acc_sup = grp["Acierto_Supervisado"].mean()
+        pct_fibra = (
+            latest_df.loc[prov, "Pct_Fibra_Actual"]
+            if prov in latest_df.index
+            else grp["Pct_Fibra_Actual"].iloc[0]
+        )
+        cluster_real = (
+            latest_df.loc[prov, "Cluster"]
+            if prov in latest_df.index
+            else grp["Cluster"].iloc[0]
+        )
+        cluster_pred = (
+            latest_df.loc[prov, "Pred_Supervisado"]
+            if prov in latest_df.index
+            else grp["Pred_Supervisado"].iloc[0]
+        )
+        sil_val = grp["Silhouette"].mean()
+
+        h_sup = (acc_sup / 100.0) * 28.0
+        h_unsup = (pct_fibra / 100.0) * 28.0
+
+        hover_sup = (
+            f"<b>{prov}</b><br><b>Modelo Supervisado (Reg. Logística)</b><br>"
+            f"Accuracy Test (2024–2026): <b>{acc_sup:.1f}%</b><br>Clúster predicho (1T 2026): <b>{cluster_pred}</b>"
+        )
+        hover_unsup = (
+            f"<b>{prov}</b><br><b>Modelo No Supervisado (K-Means)</b><br>"
+            f"Fibra Óptica (1T 2026): <b>{pct_fibra:.1f}%</b><br>Clúster asignado: <b>{cluster_real}</b> (Silhouette: {sil_val:.3f})"
+        )
+
+        add_3d_bar(
+            ax_lon - gap,
+            ax_lat,
+            h_sup,
+            dx,
+            dy,
+            "#F1F5F9",
+            hover_sup,
+            "Modelo Supervisado (Accuracy Test %)",
+            first_sup,
+        )
+        first_sup = False
+        add_3d_bar(
+            ax_lon + gap,
+            ax_lat,
+            h_unsup,
+            dx,
+            dy,
+            "#EF4444",
+            hover_unsup,
+            "Modelo No Supervisado (Fibra / Clúster %)",
+            first_unsup,
+        )
+        first_unsup = False
+
+        short_name = prov.replace("Santiago Del Estero", "Sgo. del Estero").replace(
+            "Tierra Del Fuego", "Tierra del Fuego"
+        )
+        label_lons.append(ax_lon)
+        label_lats.append(ax_lat - 0.72)
+        label_zs.append(0.35)
+        label_texts.append(short_name)
+
+    fig.add_trace(
+        go.Scatter3d(
+            x=label_lons,
+            y=label_lats,
+            z=label_zs,
+            mode="text",
+            text=label_texts,
+            textfont=dict(color="#F8FAFC", size=9.5, family="Arial"),
             hoverinfo="skip",
-        )
-    )
-    grafico.add_trace(
-        go.Scatter(
-            x=actual_x,
-            y=actual_y,
-            mode="markers",
-            marker=dict(
-                symbol="circle",
-                size=8,
-                color="#F8FAFC",
-                line=dict(color="#0F172A", width=1),
-            ),
-            name="Punto actual (t)",
-            text=actual_txt,
-            hovertemplate="%{text}",
-        )
-    )
-    grafico.add_trace(
-        go.Scatter(
-            x=futuro_x,
-            y=futuro_y,
-            mode="markers",
-            marker=dict(
-                symbol="triangle-up",
-                size=10,
-                color="#34D399",
-                line=dict(color="#0F172A", width=1),
-            ),
-            name="Punto t+4",
-            text=futuro_txt,
-            hovertemplate="%{text}",
+            showlegend=False,
         )
     )
 
-    grafico.update_layout(
+    fig.update_layout(
         paper_bgcolor="#11192C",
         plot_bgcolor="#11192C",
-        height=330,
-        margin=dict(l=8, r=8, t=26, b=8),
+        height=560,
+        margin=dict(l=0, r=0, t=10, b=0),
         legend=dict(
-            orientation="h",
-            y=1.15,
-            x=0,
-            font=dict(color="#CBD5E1", size=11),
+            x=0.66,
+            y=0.06,
+            bgcolor="rgba(15, 23, 42, 0.9)",
+            bordercolor="rgba(148, 163, 184, 0.35)",
+            borderwidth=1,
+            font=dict(color="#F8FAFC", size=11, family="Arial"),
+            itemsizing="constant",
         ),
-        xaxis=dict(
-            tickfont=dict(color="#94A3B8", size=10),
-            gridcolor="rgba(148, 163, 184, 0.12)",
-            title="Fibra Óptica promedio (%)",
-        ),
-        yaxis=dict(
-            tickfont=dict(color="#94A3B8", size=10),
-            showgrid=False,
-            autorange="reversed",
-        ),
-        bargap=0.45,
-        hovermode="closest",
-    )
-    return grafico
-
-
-def build_asimetria_chart(df_base, anio):
-    subset = df_base[df_base["Año"].astype(int) == anio].copy()
-    subset["Periodo"] = (
-        subset["Año"].astype(int) * 4 + subset["Trimestre"].astype(int) - 1
-    )
-    indices = subset.groupby("Provincia")["Periodo"].idxmax()
-    corte = subset.loc[indices].copy()
-    corte["Cambia"] = (
-        corte["Cluster"].astype(str)
-        != corte["Pred_Cluster_Future"].astype(str)
-    )
-    estables = int((~corte["Cambia"]).sum())
-    cambiantes = int(corte["Cambia"].sum())
-
-    grafico = go.Figure(
-        go.Bar(
-            x=["Estable", "Cambia"],
-            y=[estables, cambiantes],
-            text=[estables, cambiantes],
-            textposition="auto",
-            marker_color=["#475569", "#F59E0B"],
-            hovertemplate="%{x}: %{y} provincias<extra></extra>",
-        )
-    )
-    grafico.update_layout(
-        paper_bgcolor="#11192C",
-        plot_bgcolor="#11192C",
-        height=230,
-        margin=dict(l=8, r=8, t=26, b=8),
-        xaxis=dict(tickfont=dict(color="#CBD5E1", size=11), showgrid=False),
-        yaxis=dict(
-            tickfont=dict(color="#94A3B8", size=10),
-            gridcolor="rgba(148, 163, 184, 0.12)",
-            title="Provincias",
-        ),
-    )
-    return grafico, corte
-
-
-def build_proyeccion_chart(df_base, metric_col, etiqueta_metrica, es_porcentaje):
-    base = df_base.copy()
-    base["Periodo"] = (
-        base["Año"].astype(int) * 4 + base["Trimestre"].astype(int) - 1
-    )
-    periodos = set(base["Periodo"])
-    periodo_t = max(p for p in periodos if p + 4 in periodos)
-    valores = dict(zip(zip(base["Provincia"], base["Periodo"]), base[metric_col]))
-
-    registros = []
-    for provincia in sorted(base["Provincia"].unique()):
-        esperado = valores.get((provincia, periodo_t))
-        proyectado = valores.get((provincia, periodo_t + 4))
-        if esperado is None or proyectado is None:
-            continue
-        esperado = float(esperado)
-        proyectado = float(proyectado)
-        diff = proyectado - esperado
-        rel = 100.0 * diff / esperado if esperado != 0 else 0.0
-        registros.append(
-            {
-                "Provincia": provincia,
-                "Esperado": esperado,
-                "Proyectado": proyectado,
-                "Diff": diff,
-                "Rel": rel,
-            }
-        )
-
-    agg = pd.DataFrame(registros)
-    agg = agg.reindex(agg["Diff"].abs().sort_values(ascending=False).index)
-    decimales = 1 if es_porcentaje else 2
-    unidad = "p.p." if es_porcentaje else "%"
-    etiquetas = [
-        f"{fila.Diff:+.{decimales}f} {unidad}" if es_porcentaje
-        else f"{fila.Rel:+.1f}%"
-        for fila in agg.itertuples()
-    ]
-    detalles = [
-        (
-            f"{fila.Diff:+.1f} p.p. ({fila.Rel:+.1f}% rel.)"
-            if es_porcentaje
-            else f"{fila.Rel:+.1f}% ({fila.Diff:+.2f} c/100 hab.)"
-        )
-        for fila in agg.itertuples()
-    ]
-
-    etiqueta_t = f"{periodo_t // 4} T{periodo_t % 4 + 1}"
-    etiqueta_t4 = f"{(periodo_t + 4) // 4} T{(periodo_t + 4) % 4 + 1}"
-    grafico = go.Figure()
-    grafico.add_trace(
-        go.Bar(
-            y=agg["Provincia"],
-            x=agg["Esperado"],
-            orientation="h",
-            name=f"Esperado ({etiqueta_t})",
-            marker_color="#475569",
-            hovertemplate=(
-                f"%{{y}}<br>{etiqueta_metrica} esperado: %{{x:.{decimales}f}}"
-                "<extra></extra>"
+        scene=dict(
+            bgcolor="#11192C",
+            xaxis=dict(visible=False, range=[-75.5, -51.5]),
+            yaxis=dict(visible=False, range=[-56.5, -20.5]),
+            zaxis=dict(visible=False, range=[-3.5, 32.0]),
+            aspectmode="manual",
+            aspectratio=dict(x=1.05, y=1.55, z=0.65),
+            camera=dict(
+                eye=dict(x=0.12, y=-1.45, z=1.12),
+                center=dict(x=0.0, y=-0.04, z=0.02),
+                up=dict(x=0, y=0, z=1),
             ),
-        )
+        ),
     )
-    grafico.add_trace(
+    return fig
+
+
+def build_cluster_bar_chart(filtered_df):
+    agg_df = (
+        filtered_df.groupby("Provincia", as_index=False)
+        .agg(
+            Accuracy_Test=("Acierto_Supervisado", "mean"),
+            Fibra_Pct=("Pct_Fibra_Actual", "mean"),
+        )
+        .sort_values("Fibra_Pct", ascending=False)
+        .head(14)
+    )
+    c_chart = go.Figure()
+    c_chart.add_trace(
         go.Bar(
-            y=agg["Provincia"],
-            x=agg["Proyectado"],
-            orientation="h",
-            name=f"Proyectado ({etiqueta_t4})",
-            marker_color=[
-                "#34D399" if fila >= 0 else "#EF4444" for fila in agg["Diff"]
-            ],
-            text=etiquetas,
-            textposition="outside",
-            textfont=dict(color="#F8FAFC", size=10),
-            customdata=list(zip(agg["Proyectado"], detalles)),
-            hovertemplate=(
-                f"%{{y}}<br>{etiqueta_metrica} proyectado: %{{customdata[0]:.{decimales}f}}"
-                "<br>Diferencia: %{customdata[1]}<extra></extra>"
-            ),
+            x=agg_df["Provincia"],
+            y=agg_df["Accuracy_Test"],
+            name="Accuracy Test (%)",
+            marker_color="#F1F5F9",
         )
     )
-    grafico.update_layout(
+    c_chart.add_trace(
+        go.Bar(
+            x=agg_df["Provincia"],
+            y=agg_df["Fibra_Pct"],
+            name="Fibra Óptica (%)",
+            marker_color="#EF4444",
+        )
+    )
+    c_chart.update_layout(
         barmode="group",
         paper_bgcolor="#11192C",
         plot_bgcolor="#11192C",
-        height=460,
-        margin=dict(l=8, r=58, t=26, b=8),
+        height=230,
+        margin=dict(l=8, r=8, t=26, b=8),
         legend=dict(
             orientation="h",
             y=1.15,
             x=0,
             font=dict(color="#CBD5E1", size=11),
         ),
-        xaxis=dict(
+        xaxis=dict(tickfont=dict(color="#94A3B8", size=10), showgrid=False),
+        yaxis=dict(
             tickfont=dict(color="#94A3B8", size=10),
             gridcolor="rgba(148, 163, 184, 0.12)",
-            title=etiqueta_metrica,
+            range=[0, 105],
         ),
-        yaxis=dict(
-            tickfont=dict(color="#CBD5E1", size=10),
-            showgrid=False,
-            autorange="reversed",
-        ),
-        bargap=0.2,
-        hovermode="closest",
     )
-    return grafico, etiqueta_t, etiqueta_t4, unidad
+    return c_chart
+
+
+def build_trend_chart(filtered_df):
+    trend_df = (
+        filtered_df.groupby(["Año", "Trimestre"], as_index=False)
+        .agg(
+            Fibra=("Pct_Fibra_Actual", "mean"),
+            Cablemodem=("Pct_Cablemodem_Actual", "mean"),
+            ADSL=("Pct_ADSL_Actual", "mean"),
+        )
+        .sort_values(["Año", "Trimestre"])
+    )
+    trend_df["Periodo"] = (
+        trend_df["Trimestre"].astype(int).astype(str)
+        + "T "
+        + trend_df["Año"].astype(int).astype(str)
+    )
+
+    t_chart = go.Figure()
+    t_chart.add_trace(
+        go.Scatter(
+            x=trend_df["Periodo"],
+            y=trend_df["Fibra"],
+            mode="lines+markers",
+            name="Fibra Óptica (%)",
+            line=dict(color="#38BDF8", width=2.5),
+            marker=dict(size=5),
+        )
+    )
+    t_chart.add_trace(
+        go.Scatter(
+            x=trend_df["Periodo"],
+            y=trend_df["Cablemodem"],
+            mode="lines+markers",
+            name="Cablemódem (%)",
+            line=dict(color="#F59E0B", width=2),
+            marker=dict(size=4),
+        )
+    )
+    t_chart.add_trace(
+        go.Scatter(
+            x=trend_df["Periodo"],
+            y=trend_df["ADSL"],
+            mode="lines+markers",
+            name="ADSL (%)",
+            line=dict(color="#94A3B8", width=2, dash="dot"),
+            marker=dict(size=4),
+        )
+    )
+    t_chart.update_layout(
+        paper_bgcolor="#11192C",
+        plot_bgcolor="#11192C",
+        height=230,
+        margin=dict(l=8, r=8, t=26, b=8),
+        legend=dict(
+            orientation="h",
+            y=1.15,
+            x=0,
+            font=dict(color="#CBD5E1", size=11),
+        ),
+        xaxis=dict(tickfont=dict(color="#94A3B8", size=10), showgrid=False),
+        yaxis=dict(
+            tickfont=dict(color="#94A3B8", size=10),
+            gridcolor="rgba(148, 163, 184, 0.12)",
+            range=[0, 100],
+        ),
+    )
+    return t_chart
 
 
 # --- Carga y entrenamiento ---
-dataset_base, matriz_confusion = load_and_train()
-provincias_disp = sorted(dataset_base["Provincia"].dropna().unique())
-anios_disp = sorted(dataset_base["Año"].dropna().unique().astype(int))
-trimestres_disp = sorted(dataset_base["Trimestre"].dropna().unique().astype(int))
+test_df = load_and_train()
+provincias_disp = sorted(test_df["Provincia"].dropna().unique())
+anios_disp = sorted(test_df["Año"].dropna().unique().astype(int))
 
 # --- Barra lateral: Filtros + Resumen general ---
 with st.sidebar:
     st.markdown("### 🎛️ Filtros de análisis")
     anio_seleccionado = st.selectbox(
-        "Año de evaluación",
-        options=[TODOS_ANIOS] + [etiqueta_anio(a) for a in anios_disp],
-        index=0,
-    )
-    trimestre_seleccionado = st.selectbox(
-        "Trimestre de evaluación",
-        options=["Todos los trimestres"] + [f"{t}T" for t in trimestres_disp],
-        index=0,
-    )
-    metrica_seleccionada = st.selectbox(
-        "Métrica del mapa",
-        options=list(METRIC_COLUMNS.keys()),
+        "Período de evaluación (Test)",
+        options=["Todos (2024–2026)"] + [str(a) for a in anios_disp],
         index=0,
     )
 
@@ -903,46 +803,13 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### 📊 Resumen general")
 
-dataset_df = agregar_baseline(
-    dataset_base, METRIC_COLUMNS[metrica_seleccionada]
-)
-
-trimestre_filtro = (
-    None
-    if trimestre_seleccionado == "Todos los trimestres"
-    else int(trimestre_seleccionado.replace("T", ""))
-)
-anio_filtro = (
-    None
-    if anio_seleccionado == TODOS_ANIOS
-    else int(anio_seleccionado.split(" ")[0])
-)
-anio_etiqueta = (
-    etiqueta_anio(anio_filtro) if anio_filtro is not None else TODOS_ANIOS
-)
-
-filtered_df = dataset_df[dataset_df["Provincia"].isin(prov_seleccionadas)].copy()
-if anio_filtro is not None:
-    filtered_df = filtered_df[filtered_df["Año"] == anio_filtro]
-if trimestre_filtro is not None:
-    filtered_df = filtered_df[filtered_df["Trimestre"] == trimestre_filtro]
-
-if anio_filtro is None and trimestre_filtro is None:
-    periodo_filtro_label = TODOS_ANIOS
-elif anio_filtro is None:
-    periodo_filtro_label = f"{trimestre_filtro}T · todos los años"
-elif trimestre_filtro is None:
-    periodo_filtro_label = f"{anio_etiqueta} · todos los trimestres"
-else:
-    periodo_filtro_label = f"{trimestre_filtro}T {anio_etiqueta}"
+filtered_df = test_df[test_df["Provincia"].isin(prov_seleccionadas)].copy()
+if anio_seleccionado != "Todos (2024–2026)":
+    filtered_df = filtered_df[filtered_df["Año"] == int(anio_seleccionado)]
 
 if filtered_df.empty:
     st.warning("No hay datos para la combinación de filtros seleccionada.")
     st.stop()
-
-mapa_df, periodo_mapa_label, periodo_mapa_proyectado = periodo_unico_para_mapa(
-    filtered_df
-)
 
 acc_global = filtered_df["Acierto_Supervisado"].mean()
 sil_global = filtered_df["Silhouette"].mean()
@@ -998,7 +865,7 @@ st.markdown(
         <div class="kpi-item">
             <div>
                 <div class="kpi-label">Período</div>
-                <div class="kpi-value">{periodo_filtro_label}</div>
+                <div class="kpi-value">{anio_seleccionado}</div>
             </div>
         </div>
         <div class="kpi-item">
@@ -1029,36 +896,26 @@ col_mapa, col_detalle = st.columns([2.55, 1], gap="medium")
 
 with col_mapa:
     st.markdown(
-        f"""
+        """
         <div class="dash-card">
-            <div class="card-title">Mapa satelital de Clusters y Conectividad • Argentina</div>
-            <div class="card-sub">Período del mapa: <b>{periodo_mapa_label}</b> • Relleno: cluster real (C1–C4) • Columna izquierda: Baseline (blanca) • Columna derecha: {metrica_seleccionada} (roja)</div>
+            <div class="card-title">Mapa 3D de Modelos y Conectividad • Argentina</div>
+            <div class="card-sub">Barras blancas: Accuracy Test (%) • Barras rojas: Fibra Óptica / Clúster (%)</div>
         """,
         unsafe_allow_html=True,
     )
-    cache_key = (
-        f"{','.join(sorted(prov_seleccionadas))}_{anio_seleccionado}_"
-        f"{trimestre_seleccionado}_{metrica_seleccionada}"
-    )
-    deck = build_3d_map(
-        cache_key,
-        mapa_df,
-        metrica_seleccionada,
-        periodo_mapa_proyectado,
-    )
-    st.pydeck_chart(deck, height=560)
-    st.markdown(cluster_legend_html(mapa_df, periodo_mapa_proyectado), unsafe_allow_html=True)
+    cache_key = f"{','.join(sorted(prov_seleccionadas))}_{anio_seleccionado}"
+    fig = build_3d_map(cache_key, filtered_df)
+    st.plotly_chart(fig, width="stretch")
     st.markdown("</div>", unsafe_allow_html=True)
 
 with col_detalle:
-    prov_df = mapa_df[mapa_df["Provincia"] == provincia_destacada]
+    prov_df = filtered_df[filtered_df["Provincia"] == provincia_destacada]
     if prov_df.empty:
-        prov_df = mapa_df
+        prov_df = filtered_df
 
-    latest_prov = prov_df.iloc[0]
-    valor_prov = latest_prov["Valor"]
-    baseline_prov = latest_prov["Baseline"]
-    delta_prov = latest_prov["Delta"]
+    latest_prov = prov_df.sort_values(["Año", "Trimestre"]).iloc[-1]
+    acc_prov = prov_df["Acierto_Supervisado"].mean()
+    fibra_prov = latest_prov["Pct_Fibra_Actual"]
     pen_prov = latest_prov["Penetracion_Total_Actual"]
     cluster_real_prov = latest_prov["Cluster"]
     cluster_pred_prov = latest_prov["Pred_Supervisado"]
@@ -1073,16 +930,12 @@ with col_detalle:
             </div>
             <div class="badge-cluster">Clúster real: {cluster_real_prov} • Predicho: {cluster_pred_prov}</div>
             <div class="metric-row">
-                <span class="metric-name">{metrica_seleccionada} ({periodo_mapa_label})</span>
-                <span class="metric-val">{valor_prov:.1f}</span>
+                <span class="metric-name">Accuracy Test</span>
+                <span class="metric-val">{acc_prov:.1f}%</span>
             </div>
             <div class="metric-row">
-                <span class="metric-name">Baseline</span>
-                <span class="metric-val">{baseline_prov:.1f}</span>
-            </div>
-            <div class="metric-row">
-                <span class="metric-name">Delta vs. baseline</span>
-                <span class="metric-val">{delta_prov:+.1f}</span>
+                <span class="metric-name">Fibra Óptica (último dato)</span>
+                <span class="metric-val">{fibra_prov:.1f}%</span>
             </div>
             <div class="metric-row">
                 <span class="metric-name">Penetración Total</span>
@@ -1097,155 +950,32 @@ with col_detalle:
         unsafe_allow_html=True,
     )
 
-# --- Fila inferior: Evolución tecnológica + Asimetría provincial ---
-col_evolucion, col_transicion = st.columns(2, gap="medium")
+# --- Fila inferior: Comparativa por provincia + Tendencia temporal ---
+col_barras, col_tendencia = st.columns(2, gap="medium")
 
-with col_evolucion:
+with col_barras:
     st.markdown(
         """
         <div class="dash-card">
-            <div class="card-title">Evolución trimestral de la mezcla tecnológica</div>
-            <div class="card-sub">Series 2014 T1 – 2026 T1: sustitución de ADSL por Fibra Óptica y comportamiento de Cablemódem</div>
+            <div class="card-title">Comparativa por Provincia (Accuracy vs. Fibra Óptica)</div>
+            <div class="card-sub">Top 14 provincias según porcentaje promedio de Fibra Óptica</div>
         """,
         unsafe_allow_html=True,
     )
-    opciones_serie = [AGREGADO_NACIONAL] + provincias_disp
-    seleccion_serie = st.selectbox(
-        "Serie a visualizar",
-        options=opciones_serie,
-        index=0,
-        key="serie_evolucion",
-        label_visibility="collapsed",
-    )
-    modo_serie = st.radio(
-        "Vista",
-        options=["Apilado", "Líneas"],
-        horizontal=True,
-        key="modo_evolucion",
-        label_visibility="collapsed",
-    )
-    df_serie = (
-        dataset_base
-        if seleccion_serie == AGREGADO_NACIONAL
-        else dataset_base[dataset_base["Provincia"] == seleccion_serie]
-    )
-    serie_df = serie_tecnologias(df_serie)
-    st.plotly_chart(
-        build_tecnologia_chart(
-            serie_df, "apilado" if modo_serie == "Apilado" else "lineas"
-        ),
-        width="stretch",
-    )
+    st.plotly_chart(build_cluster_bar_chart(filtered_df), width="stretch")
     st.markdown("</div>", unsafe_allow_html=True)
 
-with col_transicion:
+with col_tendencia:
     st.markdown(
         """
         <div class="dash-card">
-            <div class="card-title">Asimetría provincial en la transición tecnológica</div>
-            <div class="card-sub">Ranking por Fibra Óptica promedio · círculo: punto actual (t) · triángulo: horizonte t+4 · línea punteada: trayectoria</div>
+            <div class="card-title">Tendencia y Evolución Tecnológica</div>
+            <div class="card-sub">Participación promedio de Fibra Óptica, Cablemódem y ADSL por trimestre</div>
         """,
         unsafe_allow_html=True,
     )
-    st.plotly_chart(build_transicion_chart(filtered_df, dataset_base), width="stretch")
+    st.plotly_chart(build_trend_chart(filtered_df), width="stretch")
     st.markdown("</div>", unsafe_allow_html=True)
-
-col_confusion, col_detalle_modelo = st.columns([1.4, 1], gap="medium")
-
-with col_confusion:
-    st.markdown(
-        """
-        <div class="dash-card">
-            <div class="card-title">Diagnóstico del modelo predictivo (t → t+4)</div>
-            <div class="card-sub">Matriz de confusión · Random Forest · Test 2024–2026 T1 · Clase C1 ausente en test</div>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.plotly_chart(build_confusion_chart(matriz_confusion), width="stretch")
-    st.markdown("</div>", unsafe_allow_html=True)
-
-with col_detalle_modelo:
-    aciertos = int(np.trace(matriz_confusion.to_numpy()))
-    total = int(matriz_confusion.to_numpy().sum())
-    precision = 100 * aciertos / total if total else 0.0
-    st.markdown(
-        f"""
-        <div class="dash-card">
-            <div class="card-title">Lectura del diagnóstico</div>
-            <div class="card-sub">Misma partición temporal y modelo del informe técnico</div>
-            <div class="metric-row"><span class="metric-name">Accuracy en test t+4</span><span class="metric-val">{precision:.1f}%</span></div>
-            <div class="metric-row"><span class="metric-name">Filas evaluadas</span><span class="metric-val">{total}</span></div>
-            <div class="metric-row"><span class="metric-name">C2 → C3</span><span class="metric-val">{int(matriz_confusion.loc['C2', 'C3'])}</span></div>
-            <div class="metric-row"><span class="metric-name">C4 → C2</span><span class="metric-val">{int(matriz_confusion.loc['C4', 'C2'])}</span></div>
-            <div class="metric-row"><span class="metric-name">Casos C1 en test</span><span class="metric-val">{int(matriz_confusion.loc['C1'].sum())}</span></div>
-            <div class="card-sub" style="margin-top:10px;margin-bottom:0;">El modelo subpredice C4 y no puede aprender C1: el desbalance explica la caída del F1 macro frente al accuracy.</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-col_asimetria, col_cambios = st.columns([1, 1.4], gap="medium")
-
-with col_asimetria:
-    st.markdown(
-        """
-        <div class="dash-card">
-            <div class="card-title">Asimetría t → t+4 por año</div>
-            <div class="card-sub">Cluster real en t vs. cluster predicho en t+4 por Random Forest</div>
-        """,
-        unsafe_allow_html=True,
-    )
-    anio_asimetria = st.selectbox(
-        "Año de corte",
-        options=anios_disp,
-        index=len(anios_disp) - 1,
-        key="anio_asimetria",
-        label_visibility="collapsed",
-    )
-    figura_asimetria, corte_asimetria = build_asimetria_chart(
-        dataset_base, anio_asimetria
-    )
-    st.plotly_chart(figura_asimetria, width="stretch")
-    st.markdown("</div>", unsafe_allow_html=True)
-
-with col_cambios:
-    cambiantes = corte_asimetria[corte_asimetria["Cambia"]]
-    filas = "".join(
-        f'<div class="metric-row"><span class="metric-name">{fila["Provincia"]}</span>'
-        f'<span class="metric-val">{fila["Cluster"]} → {fila["Pred_Cluster_Future"]} (pred.)</span></div>'
-        for _, fila in cambiantes.iterrows()
-    )
-    if not filas:
-        filas = '<div class="card-sub">Ninguna provincia cambia de cluster en este corte.</div>'
-    st.markdown(
-        f"""
-        <div class="dash-card">
-            <div class="card-title">Provincias que transicionan ({anio_asimetria})</div>
-            <div class="card-sub">{len(cambiantes)} de {len(corte_asimetria)} jurisdicciones cambiarían de cluster según la predicción t+4</div>
-            {filas}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-figura_proyeccion, periodo_esperado, periodo_proyectado, unidad_proyeccion = (
-    build_proyeccion_chart(
-        dataset_base,
-        METRIC_COLUMNS[metrica_seleccionada],
-        metrica_seleccionada,
-        metrica_seleccionada != "Penetración total",
-    )
-)
-st.markdown(
-    f"""
-    <div class="dash-card">
-        <div class="card-title">Proyectado vs. esperado a 4 trimestres · {metrica_seleccionada}</div>
-        <div class="card-sub">Esperado: valor en {periodo_esperado} · Proyectado: valor del dataset en {periodo_proyectado} (t+4) · Diferencia en {unidad_proyeccion}; el hover muestra también la otra forma</div>
-    """,
-    unsafe_allow_html=True,
-)
-st.plotly_chart(figura_proyeccion, width="stretch")
-st.markdown("</div>", unsafe_allow_html=True)
 
 # --- Tabla resumen colapsable ---
 with st.expander("📊 Ver tabla resumen por provincia", expanded=False):
