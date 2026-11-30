@@ -2,9 +2,9 @@
 
 Proyecto final de Minería de Datos — **Grupo 3**.
 
-El objetivo es transformar los accesos de internet fijo por provincia y trimestre en perfiles tecnológicos, segmentarlos sin supervisión y evaluar modelos supervisados capaces de clasificar trimestres futuros. El flujo es híbrido: **Orange 3** para preparación/clustering y evaluación visual, y **Python** para modelado temporal, optimización y explicabilidad.
+El objetivo es transformar los accesos de internet fijo por provincia y trimestre en perfiles tecnológicos y comparar modelos de **Orange 3** y **Python** que predicen el perfil tecnológico **4 trimestres adelante** (`Cluster_Future`) usando solo variables disponibles en el trimestre de origen.
 
-> **Nota de integridad:** durante la verificación final se detectó que la versión anterior del preprocesamiento resumía cada provincia en un perfil estático y lo repetía en los 49 trimestres, generando filtrado de identidad y métricas artificialmente perfectas. El dataset, los clusters, los modelos y el informe fueron regenerados con variables **por provincia-trimestre**. No utilice resultados anteriores de Accuracy/AUC = 1.0000.
+> **Nota de integridad:** la versión anterior tenía dos fallas conceptuales: (1) el preprocesamiento resumía cada provincia en un perfil estático y lo repetía en 49 trimestres; (2) el modelo supervisado predecía el cluster del **mismo** trimestre que usaba como entrada. Ambas fueron corregidas. Los resultados actuales son **t+4** y ya no son reconstrucción del presente. No usar métricas anteriores (Accuracy 0.9352, AUC 0.9918, etc.).
 
 ---
 
@@ -13,60 +13,67 @@ El objetivo es transformar los accesos de internet fijo por provincia y trimestr
 ```text
 tp_min_datos/
 ├── README.md
-├── Informe_Tecnico_Final_Grupo3.md
-├── Informe_Tecnico_Final_Grupo3.pdf
+├── Informe_Tecnico_Final_Grupo3.md / .pdf
+├── Informe_app_py.md
 ├── Presentacion_Defensa_Grupo3.pdf
 ├── Plan_Trabajo_Grupo3.pdf
-├── Estado del Proyecto y Tareas Pendientes - Grupo 3.pdf
 ├── INFORMACION_DATASETS_DOCENTE.html
-├── datasetredes.rar
 │
 ├── Internet Accesos Tecnologias Provincias .csv
 ├── c2022_tp_c_resumen.csv
 ├── datasetEtiquetado.csv
+├── dataset_supervisado.csv
+├── dataset_supervisado_train.csv
+├── dataset_supervisado_test.csv
 │
 ├── limpiezaorangenosupervisadoK-Means.ows
+├── arreglar_flujo_no_supervisado.py
 ├── flujo_supervisado_orange.ows
+├── generar_flujo_orange.py
+│
+├── preparar_datos.py
 ├── modelo_supervisado.py
+├── comparar_modelos.py
+├── comparacion_orange_python.csv / .md
+├── resultados_modelos.csv
+├── generar_informe_pdf.py
+├── generar_presentacion.py
+├── generar_evidencias.py
+├── app.py
+├── mapa_3d_modelos.py
+├── mapa_3d_modelos_argentina.html
 │
 ├── evidencias_orange/
-│   ├── .gitkeep
-│   ├── canvas_clustering_kmeans.png
-│   └── canvas_supervisado_test_score.png
-│
 └── plots/
-    ├── .gitkeep
-    ├── matriz_confusion_random_forest.png
-    ├── feature_importance_random_forest.png
-    ├── roc_curves_random_forest.png
-    └── shap_importance_random_forest.png
 ```
 
 ### Datasets
 
 | Archivo | Contenido |
 | :--- | :--- |
-| `Internet Accesos Tecnologias Provincias .csv` | Serie original separada por `;`: 1.176 registros válidos, 24 provincias × 49 trimestres (2014–2026), con accesos ADSL, Cablemódem, Fibra, Wireless, Otros y Total. |
-| `c2022_tp_c_resumen.csv` | Población por provincia del Censo 2022, usada para calcular penetración por cada 100 habitantes. |
-| `datasetEtiquetado.csv` | Salida del flujo no supervisado. Incluye indicadores por provincia-trimestre, `Silhouette` y etiqueta `Cluster` (C1–C4). 1.176 filas, 22 columnas. |
-| `datasetredes.rar` | Respaldo comprimido del material original del proyecto. |
+| `Internet Accesos Tecnologias Provincias .csv` | Serie original separada por `;`: 1.176 registros, 24 provincias × 49 trimestres (2014 T1–2026 T1). |
+| `c2022_tp_c_resumen.csv` | Población por provincia del Censo 2022, usada para la penetración por 100 habitantes. |
+| `datasetEtiquetado.csv` | Salida del flujo no supervisado: 1.176 filas × 22 columnas, con `Silhouette` y `Cluster` (C1–C4). |
+| `dataset_supervisado.csv` | 1.080 filas con target `Cluster_Future` = cluster 4 trimestres después, por provincia. |
+| `dataset_supervisado_train.csv` | 960 filas, features de 2014–2023. |
+| `dataset_supervisado_test.csv` | 120 filas, features de 2024–2025 T1 (no hay 2027 para etiquetar 2026 T1). |
+| `mapa_3d_modelos.py` / `mapa_3d_modelos_argentina.html` | Visualización 3D adicional del proyecto, generada por `mapa_3d_modelos.py`. |
 
 ### Flujos y código
 
 | Archivo | Descripción |
 | :--- | :--- |
-| `limpiezaorangenosupervisadoK-Means.ows` | Canvas 1: `File → Python Script → Select Columns → Preprocess → Distances → Hierarchical/k-Means → Silhouette/MDS → Merge Data → Save Data`. 16 nodos, 16 conexiones. |
-| `flujo_supervisado_orange.ows` | Canvas 2: `File → Edit Domain → Data Sampler → Test & Score → Confusion Matrix / ROC Analysis`. 9 nodos, 9 conexiones; `Cluster` es el target. |
-| `modelo_supervisado.py` | Entrena Decision Tree, Random Forest, Logistic Regression y XGBoost; aplica `GridSearchCV + TimeSeriesSplit`, ROC AUC y SHAP; guarda los PNG en `plots/`. |
-
-### Documentación y evidencias
-
-- `Informe_Tecnico_Final_Grupo3.md`: informe consolidado de las Fases 1–4; `Informe_Tecnico_Final_Grupo3.pdf`: versión formal de 9 páginas con tablas, código y anexo de figuras.
-- `Presentacion_Defensa_Grupo3.pdf`: presentación de defensa de 12 diapositivas en formato apaisado.
-- `Plan_Trabajo_Grupo3.pdf` y `Estado del Proyecto y Tareas Pendientes - Grupo 3.pdf`: plan original y estado de cierre.
-- `INFORMACION_DATASETS_DOCENTE.html`: documentación de los datasets de la cátedra.
-- `evidencias_orange/`: renders automáticos de ambos Canvas. Las capturas nítidas tomadas manualmente quedan diferidas para otro momento, por decisión del grupo.
-- `plots/`: gráficos generados por Python a 300 dpi.
+| `limpiezaorangenosupervisadoK-Means.ows` | Canvas 1: `Python Script → Select Columns → Preprocess → Distances → Hierarchical/k-Means → Silhouette/MDS → Merge Data → Save Data`. 16 nodos, 16 enlaces. |
+| `arreglar_flujo_no_supervisado.py` | Fija el `scriptText` activo del nodo 13 (antes era un perfil estático) y actualiza las rutas de los `File` al directorio del proyecto. |
+| `flujo_supervisado_orange.ows` | Canvas 2 regenerado: dos `File` (train/test), tres learners, `Test & Score` en modo *Test on test*, `Confusion Matrix` y `ROC Analysis`. 8 nodos, 7 enlaces. Sin `Data Sampler` ni `Silhouette` como predictor. |
+| `generar_flujo_orange.py` | Regenera el `.ows` supervisado de forma reproducible. |
+| `preparar_datos.py` | Genera el target `t+4` y los tres CSV canónicos. |
+| `modelo_supervisado.py` | Entrena DT, RF, LR y XGBoost; validación con folds expansivos; ROC, SHAP y `resultados_modelos.csv`. |
+| `comparar_modelos.py` | Evalúa los mismos modelos en Orange y Python con split/features idénticos; escribe `comparacion_orange_python.csv/.md`. |
+| `generar_informe_pdf.py` | Convierte `Informe_Tecnico_Final_Grupo3.md` a PDF con tablas y código formateados. |
+| `generar_presentacion.py` | Regenera `Presentacion_Defensa_Grupo3.pdf` con 7 diapositivas y métricas `t+4`. |
+| `generar_evidencias.py` | Dibuja los diagramas de `evidencias_orange/` directamente desde los `.ows`. |
+| `app.py` | Dashboard Streamlit **Evolución del Internet en Argentina - 3D**: mapa pydeck, series tecnológicas t+4, diagnóstico del Random Forest y comparación proyectado vs. esperado. |
 
 ---
 
@@ -82,66 +89,79 @@ Penetracion_Total_Actual = Total / Población_Censo_2022 × 100
 Cambio_Historico_Tecnologia = Pct_Actual − Pct_mismo_trimestre_año_anterior
 ```
 
-El cambio interanual usa `diff(4)` dentro de cada provincia; el primer año se inicializa en 0. Las variables se calculan en el widget `Python Script` del Canvas 1. Verificación: cada provincia posee 49 valores distintos en las variables de mezcla y cobertura.
+El cambio interanual usa `diff(4)` dentro de cada provincia; el primer año se inicializa en 0. Verificación: 0 nulos, sin duplicados provincia-trimestre y suma de tecnologías ≈ 100.
 
 ### Fase 2 — Clustering no supervisado
 
-- Preprocesamiento: estandarización de variables numéricas.
-- Algoritmos: `k-Means (K=4, n_init=10, max_iter=60)` y clustering jerárquico de apoyo.
-- Métrica: *Silhouette* promedio **0.2485**.
+- Estandarización de variables numéricas.
+- `k-Means (K=4, n_init=10, max_iter=60)` más clustering jerárquico de apoyo.
+- *Silhouette* promedio: **0.2485**.
 - Salida: `datasetEtiquetado.csv`.
 
-### Fase 3 — Modelado supervisado
+Los centroides se usan como **taxonomía descriptiva fija** para definir etiquetas.
 
-Partición temporal estricta:
+### Fase 3 — Modelado supervisado `t+4`
 
 ```text
-Train 2014–2023: 960 registros
-Test  2024–2026: 216 registros
+Cluster_Future = Cluster desplazado 4 trimestres hacia adelante dentro de cada provincia
+
+Train: features 2014–2023 → 960 filas
+Test:  features 2024–2025 T1 → 120 filas
 ```
 
-Modelos: Decision Tree, Random Forest, Logistic Regression (con estandarización interna) y XGBoost (con etiquetas codificadas).
+- 9 features, sin `Silhouette`, sin accesos crudos y sin `Cluster` contemporáneo.
+- Orden cronológico ascendente antes de cualquier validación.
+- `Test & Score` de Orange usa los mismos dos archivos; no hay partición aleatoria 80/20.
 
 ### Fase 4 — Evaluación avanzada
 
-- `GridSearchCV` con `TimeSeriesSplit(n_splits=5)` y *F1 macro*.
-- ROC AUC One-vs-Rest.
-- *Feature Importance* y explicabilidad SHAP.
+- `GridSearchCV` con 5 folds **expansivos hacia adelante** (entrena ≤ 2018…≤ 2022, valida 2019…2023) y *F1 macro*.
+- ROC AUC One-vs-Rest, *Feature Importance* y SHAP.
+- Tabla comparativa Orange vs Python con hiperparámetros y semilla alineados.
 
 ---
 
 ## 3. Resultados
 
-### Perfiles provinciales
+### Métricas Python en test `t+4`
 
-| Cluster | Registros | Penetración (×100 hab) | Fibra % | Cable % | ADSL % | Wireless % | Otros % | Interpretación |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| C1 | 429 | 9.05 | 1.49 | 19.76 | 72.26 | 4.17 | 2.33 | Legado cobre, baja cobertura |
-| C2 | 247 | 20.30 | 45.69 | 29.27 | 11.01 | 9.34 | 4.69 | Transición acelerada a fibra |
-| C3 | 452 | 21.37 | 11.02 | 54.60 | 24.88 | 6.73 | 2.77 | Mercado maduro HFC |
-| C4 | 48 | 18.31 | 10.00 | 21.77 | 21.42 | 25.97 | 20.83 | Perfil atípico inalámbrico |
-
-### Métricas en test 2024–2026
-
-| Modelo | Accuracy | Precision macro | Recall macro | F1 macro | ROC AUC macro |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Decision Tree | 0.8889 | 0.89 | 0.66 | 0.64 | 0.8034 |
-| Random Forest | 0.9213 | 0.61 | 0.66 | 0.63 | 0.9918 |
-| Logistic Regression | **0.9352** | 0.62 | 0.66 | 0.64 | 0.9881 |
-| XGBoost | 0.9213 | **0.93** | **0.73** | **0.76** | 0.9841 |
+| Modelo | Accuracy | F1 macro | ROC AUC macro |
+| :--- | ---: | ---: | ---: |
+| Decision Tree | 0.8083 | 0.5581 | 0.7210 |
+| Random Forest | **0.8417** | **0.6409** | **0.7990** |
+| Logistic Regression | 0.7583 | 0.4842 | 0.7389 |
+| XGBoost | 0.7917 | 0.4971 | 0.7246 |
 
 ### Optimización temporal
 
 | Modelo | Mejores parámetros | F1 macro CV | Accuracy test |
 | :--- | :--- | ---: | ---: |
-| Random Forest | `max_depth=None`, `min_samples_leaf=1`, `n_estimators=100` | 0.8946 | 0.9213 |
-| XGBoost | `learning_rate=0.1`, `max_depth=5`, `n_estimators=200` | 0.8982 | 0.9028 |
+| Random Forest | `max_depth=None`, `min_samples_leaf=1`, `n_estimators=200` | 0.5738 | 0.8333 |
+| XGBoost | `learning_rate=0.1`, `max_depth=5`, `n_estimators=200` | 0.5764 | 0.8167 |
+
+### Comparación Orange 3 vs Python
+
+| Modelo | Orange Accuracy | Python Accuracy | Orange F1 | Python F1 | Orange AUC | Python AUC |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Decision Tree | 0.8000 | 0.8000 | 0.5482 | 0.5482 | 0.7109 | 0.7109 |
+| Random Forest | 0.7750 | 0.7750 | 0.4837 | 0.4837 | 0.7944 | 0.7944 |
+| Logistic Regression | 0.7583 | 0.7583 | 0.4842 | 0.4842 | 0.7608 | 0.7588 |
+
+Detalle completo en `comparacion_orange_python.md` y `comparacion_orange_python.csv`.
 
 ### Variables más influyentes
 
-- *Feature Importance* (Random Forest): `Pct_ADSL_Actual`, `Pct_Cablemodem_Actual`, `Pct_Fibra_Actual`, `Cambio_Historico_Fibra`, `Penetracion_Total_Actual`.
-- SHAP global: `Pct_Fibra_Actual`, `Pct_ADSL_Actual`, `Pct_Cablemodem_Actual`, `Cambio_Historico_Fibra`, `Cambio_Historico_Cablemodem`.
-- Correlación de Spearman entre ambos rankings: **0.900**.
+- *Feature Importance* (RF ajustado): `Pct_ADSL_Actual`, `Pct_Cablemodem_Actual`, `Pct_Fibra_Actual`, `Penetracion_Total_Actual`, `Cambio_Historico_Fibra`.
+- SHAP global: `Pct_Fibra_Actual`, `Pct_ADSL_Actual`, `Pct_Cablemodem_Actual`, `Cambio_Historico_Fibra`, `Penetracion_Total_Actual`.
+- Correlación de Spearman entre rankings: **0.8833**.
+
+### Dashboard (`app.py`)
+
+- Mapa 3D con pydeck: cluster real por provincia, columna blanca de baseline y columna roja de la métrica seleccionada, con filtros de año, trimestre y provincia.
+- Evolución trimestral 2014 T1–2026 T1 de las cinco tecnologías, en vista apilada o de líneas, para el promedio nacional o una provincia.
+- Ranking provincial con punto actual y trayectoria al horizonte `t+4`; matriz de confusión y lectura del Random Forest en el test prospectivo.
+- Asimetría anual `Cluster` real vs. `Pred_Cluster_Future` (predicción del Random Forest) y gráfico *proyectado vs. esperado* a 4 trimestres, gobernado por el selector de métrica: puntos porcentuales para porcentajes y % relativo para `Penetración total`.
+- Detalle técnico y de uso en `Informe_app_py.md`. `mapa_3d_modelos.py` y `mapa_3d_modelos_argentina.html` permanecen como visualización 3D adicional.
 
 ---
 
@@ -149,55 +169,50 @@ Modelos: Decision Tree, Random Forest, Logistic Regression (con estandarización
 
 ### Dependencias
 
-Versiones instaladas y verificadas en el entorno de trabajo:
-
 ```text
 Python 3.14
-orange3     3.41.0
-xgboost     3.4.1
-shap        0.54.1
-PyQt6       6.12.1
-pandas, numpy, scikit-learn, matplotlib, seaborn
+streamlit==1.67.0
+pydeck==0.9.3
+pandas==3.0.6
+numpy==2.5.3
+plotly==7.1.0
+scikit-learn==1.9.1
+orange3==3.41.0
+xgboost==3.4.1
+shap==0.54.1
+PyQt6==6.12.1
 ```
-
-Instalación sugerida:
 
 ```powershell
-python -m pip install orange3 xgboost shap PyQt6 pandas numpy scikit-learn matplotlib seaborn
+python -m pip install -r requirements.txt
+python -m pip install orange3==3.41.0 xgboost==3.4.1 shap==0.54.1 PyQt6==6.12.1
 ```
 
-### Paso 1 — Regenerar el dataset etiquetado con Orange 3
+### Orden recomendado
+
+```powershell
+python arreglar_flujo_no_supervisado.py
+python preparar_datos.py
+python generar_flujo_orange.py
+python comparar_modelos.py
+python modelo_supervisado.py
+python generar_informe_pdf.py
+python generar_presentacion.py
+python generar_evidencias.py
+```
+
+Para inspeccionar los Canvas:
 
 ```powershell
 python -m Orange.canvas "limpiezaorangenosupervisadoK-Means.ows"
-```
-
-En el Canvas 1:
-
-1. Ejecutar el flujo completo.
-2. El widget `Python Script` calcula indicadores por provincia-trimestre.
-3. `k-Means` asigna `Cluster`.
-4. `Save Data` escribe `datasetEtiquetado.csv` en el directorio del proyecto.
-
-Si el archivo CSV no se carga automáticamente al abrir el `.ows` en otra máquina, seleccionar manualmente `Internet Accesos Tecnologias Provincias .csv`, `c2022_tp_c_resumen.csv` y el archivo de población resultante del cruce. Las rutas guardadas corresponden al directorio original `C:/Users/Marcelo/Desktop/tp_min_datos`.
-
-### Paso 2 — Evaluar en Orange 3
-
-```powershell
 python -m Orange.canvas "flujo_supervisado_orange.ows"
 ```
 
-Verificar que `File` apunte a `datasetEtiquetado.csv`, que `Edit Domain` tenga `Cluster` como *Target*, que `Data Sampler` use 80/20 y que `Test & Score` conecte los tres learners con `Confusion Matrix` y `ROC Analysis`.
-
-### Paso 3 — Reproducir los resultados de Python
-
-Desde la raíz del proyecto:
+Para abrir el dashboard:
 
 ```powershell
-python modelo_supervisado.py
+streamlit run app.py
 ```
-
-El script imprime las métricas y sobrescribe los cuatro PNG dentro de `plots/`.
 
 ---
 
@@ -205,34 +220,39 @@ El script imprime las métricas y sobrescribe los cuatro PNG dentro de `plots/`.
 
 | Archivo | Contenido |
 | :--- | :--- |
-| `plots/matriz_confusion_random_forest.png` | Matriz de confusión en el test temporal. |
+| `resultados_modelos.csv` | Métricas Python por modelo, incluidas las versiones ajustadas. |
+| `comparacion_orange_python.csv/.md` | Tabla comparativa Orange vs Python. |
+| `plots/matriz_confusion_random_forest.png` | Matriz de confusión en el test `t+4`. |
 | `plots/feature_importance_random_forest.png` | Importancia relativa de Random Forest. |
 | `plots/roc_curves_random_forest.png` | Curvas ROC One-vs-Rest del Random Forest ajustado. |
-| `plots/shap_importance_random_forest.png` | Importancia global SHAP promedio sobre las cuatro clases. |
-| `evidencias_orange/canvas_clustering_kmeans.png` | Render del Canvas 1. |
-| `evidencias_orange/canvas_supervisado_test_score.png` | Render del Canvas 2. |
+| `plots/shap_importance_random_forest.png` | Importancia global SHAP. |
+| `mapa_3d_modelos_argentina.html` | Visualización 3D original generada por `mapa_3d_modelos.py`. |
+| `evidencias_orange/` | Diagramas generados desde los `.ows` con nodos, títulos y enlaces actuales. |
 
 ---
 
 ## 6. Limitaciones y decisiones técnicas
 
-1. **Clases ausentes y desbalance:** C1 no aparece en el test 2024–2026 (429 en train / 0 en test) y C4 tiene solo 12 casos en test. Las métricas macro son bajas por esta razón, no por un error de cálculo.
-2. **ROC:** las curvas son casi perfectas para C2/C3 pero no degeneradas; C4 concentra la confusión.
-3. **Orange vs Python:** Orange usa muestreo aleatorio 80/20 para exploración; Python usa partición temporal para las cifras reportadas.
-4. **Capturas manuales:** los PNG en `evidencias_orange/` son renders generados automáticamente. Deben reemplazarse por capturas nítidas de los Canvas abiertos en Orange antes de la entrega final.
-5. **Capturas diferidas:** los PDF finales ya están generados; las capturas manuales de Orange se incorporarán en otro momento sin alterar datos, modelos ni métricas.
+1. **Taxonomía descriptiva:** los centroides se definen con todo el histórico. Esto evita un target degenerado (centroides congelados en 2014–2023 clasifican todo el test como C2) pero significa que la definición de clases no es estrictamente *walk-forward*. La alternativa walk-forward dio resultados ≈ azar y se descartó.
+2. **Clases ausentes y desbalance:** `C1` no aparece en el test `t+4` y `C4` tiene 10 casos. Las métricas macro bajas reflejan ese desbalance real.
+3. **RF en la tabla comparativa:** se usa semilla 0 para igualar Orange GUI; `modelo_supervisado.py` usa semilla 42, por lo que sus cifras difieren levemente.
+4. **Tree en Orange GUI:** el widget `Tree` usa el árbol propio de Orange; la tabla comparativa usa `SklTreeLearner` para que la comparación con scikit-learn sea pareja.
+5. **Ventana de test:** con target `t+4`, 2026 T1 queda sin etiqueta observable, por eso el test termina en 2025 T1. El dashboard completa ese horizonte con `Pred_Cluster_Future`, generado por el Random Forest.
+6. **Capturas y entregables:** informe, presentación y diagramas se regeneran con `generar_informe_pdf.py`, `generar_presentacion.py` y `generar_evidencias.py`; el plan de trabajo sigue pendiente de actualización.
+7. **Mapas:** `app.py` contiene el mapa pydeck del dashboard y `mapa_3d_modelos.py` genera `mapa_3d_modelos_argentina.html` como visualización adicional.
 
 ---
 
 ## 7. Estado verificado
 
-- Datasets: 1.176 filas, 22 columnas, 0 nulos en las 9 variables del modelo.
-- Unicidad temporal: 49 valores distintos por provincia en variables de mezcla/cobertura.
-- Flujos Orange: 16 nodos/16 enlaces (no supervisado) y 9 nodos/9 enlaces (supervisado), ambos con XML válido.
-- Código: `python -m py_compile modelo_supervisado.py` sin errores.
-- Gráficos: 6 PNG válidos, todos con cabecera PNG correcta y resolución ≥ 1800 px.
-- Informe: `Informe_Tecnico_Final_Grupo3.md` contiene la corrección de agregación, Fases 1–4, métricas reales e interpretación C1–C4.
-- Entregables PDF: `Informe_Tecnico_Final_Grupo3.pdf` (9 páginas) y `Presentacion_Defensa_Grupo3.pdf` (12 diapositivas apaisadas) generados y verificados con `pypdf`.
+- Dataset etiquetado: 1.176 filas, 22 columnas, 0 nulos.
+- Dataset supervisado: 1.080 filas, 960 train / 120 test, target `Cluster_Future`.
+- Flujos Orange: 16 nodos/16 enlaces (no supervisado) y 8 nodos/7 enlaces (supervisado), ambos con XML válido.
+- `python -m py_compile` sin errores para todos los `.py`; `app.py` actual importado sin errores.
+- Comparación Orange/Python exportada en CSV y Markdown.
+- Asserts del dataset: 1.176 filas, 24 provincias, 49 trimestres, conteos `429/247/452/48` y `C1 == 0` en test.
+- `app.py` y `Informe_app_py.md` actualizados con el dashboard vigente; `mapa_3d_modelos.py` y `mapa_3d_modelos_argentina.html` conservados como visualización adicional.
+- Gráficos regenerados con el nuevo target; dependencias de `requirements.txt` fijadas.
 
 ---
 
